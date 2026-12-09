@@ -434,5 +434,63 @@
             "date_added": "Oct 13, 2026 - 05:12",
             "opens": 0
         }
+    ],
+    "ECEg3201_note": [
+        {
+            "file_id": "BQACAgQAAxkBAAIKYGsZD6ba6cEk3FS2gwOsZWVgWQIZAAMYAALzoiBTUeEIRMQrwm09BA",
+            "name": "Complete DLD Lecture Note - Chapter-1.pptx",
+            "content_type": "document",
+            "title": "Complete DLD Lecture Note",
+            "date_added": "Dec 09, 2026 - 08:22",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAIKYWsZD6ZgRd7zYTptIRQbffcvexixAAIBGAAC86IgU2HYisqLYAXXPQQ",
+            "name": "Complete DLD Lecture Note - Chapter-2.pptx",
+            "content_type": "document",
+            "title": "Complete DLD Lecture Note",
+            "date_added": "Dec 09, 2026 - 08:22",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAIKYmsZD6YNSalbKv_FXj8I1WA_AAGOdwACAhgAAvOiIFPUD0hRH9WCNz0E",
+            "name": "Complete DLD Lecture Note - Chapter-1. pptx.pdf",
+            "content_type": "document",
+            "title": "Complete DLD Lecture Note",
+            "date_added": "Dec 09, 2026 - 08:22",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAIKY2sZD6Z3OEJlzCyJ18g_Ebfd0trHAAIDGAAC86IgU7ZwRl8okOVPPQQ",
+            "name": "Complete DLD Lecture Note - Chapter-3.pdf",
+            "content_type": "document",
+            "title": "Complete DLD Lecture Note",
+            "date_added": "Dec 09, 2026 - 08:22",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAIKZGsZD6aCoSlR1XYFpBb4qM7AGvooAAIEGAAC86IgU9WnaEcB5f_APQQ",
+            "name": "Complete DLD Lecture Note - Chapter- five.pdf",
+            "content_type": "document",
+            "title": "Complete DLD Lecture Note",
+            "date_added": "Dec 09, 2026 - 08:22",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAIKZWsZD6bNfr99fCP___nT54Z-0pvSAAIFGAAC86IgU0ZWA7HKI1N9PQQ",
+            "name": "Complete DLD Lecture Note - Chapter-4.pdf",
+            "content_type": "document",
+            "title": "Complete DLD Lecture Note",
+            "date_added": "Dec 09, 2026 - 08:22",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAIKZmsZD6ZHl3dVefns6YZ3WM0vKuCJAAIGGAAC86IgUzdpuvLtMaw-PQQ",
+            "name": "Complete DLD Lecture Note - Chapter 6_Shift Register .pdf",
+            "content_type": "document",
+            "title": "Complete DLD Lecture Note",
+            "date_added": "Dec 09, 2026 - 08:22",
+            "opens": 0
+        }
     ]
 }
