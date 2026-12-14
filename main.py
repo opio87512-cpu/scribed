@@ -14,6 +14,7 @@ import logging
 import html as html_lib
 import tempfile
 import mimetypes
+import uuid
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from queue import Queue
@@ -117,7 +118,6 @@ FAVS_FILE = "favorites.json"
 STATS_FILE = "stats.json"
 REQUESTS_FILE = "requests.json"
 USERS_FILE = "users.json"
-SCHEDULE_PREFS_FILE = "schedule_prefs.json"
 
 
 # ==========================================================================
@@ -802,109 +802,6 @@ CURRICULUM = {
         ],
     },
 }
-
-
-# ==========================================================================
-#  YEAR 3 - SEMESTER 1 CLASS & LAB SCHEDULE (2019/2026-27)
-#  Source: revised ASTU ECE timetable supplied by the admin.
-#  One section contains two groups: S1=G1/G2, S2=G3/G4, S3=G5/G6.
-# ==========================================================================
-SCHEDULE_META = {
-    "year": "3",
-    "semester": "1",
-    "academic_year": "2019 (2026/27)",
-    "groups": {
-        "G1": {"section": "S1", "room": "B518 R4", "paired_group": "G2"},
-        "G2": {"section": "S1", "room": "B518 R4", "paired_group": "G1"},
-        "G3": {"section": "S2", "room": "B518 R5", "paired_group": "G4"},
-        "G4": {"section": "S2", "room": "B518 R5", "paired_group": "G3"},
-        "G5": {"section": "S3", "room": "B518 R6", "paired_group": "G6"},
-        "G6": {"section": "S3", "room": "B518 R6", "paired_group": "G5"},
-    },
-}
-
-# The timetable image uses the 2:00-6:00 block for the long afternoon labs.
-# G5/G6 have the morning lab block.
-CLASS_SCHEDULE = {
-    "S1": {
-        "Monday": [
-            {"time":"08:00-08:50","course":"ECEg3201","title":"Digital Logic Design"},
-            {"time":"10:00-10:50","course":"ECEg3201","title":"Digital Logic Design Tutorial"},
-            {"time":"14:00-18:00","course":"ECEg3201","title":"G1 Lab","group":"G1","kind":"lab"},
-        ],
-        "Tuesday": [
-            {"time":"08:00-08:50","course":"Phys2208","title":"Applied Modern Physics"},
-            {"time":"10:00-11:50","course":"EPCE3201","title":"Network Analysis & Synthesis"},
-            {"time":"14:00-18:00","course":"ECEg3201","title":"G2 Lab","group":"G2","kind":"lab"},
-        ],
-        "Wednesday": [
-            {"time":"08:00-08:50","course":"ECEg3103","title":"Probability & Random Processes Tutorial"},
-            {"time":"14:00-15:50","course":"EPCE3201","title":"Network Analysis & Synthesis Tutorial"},
-        ],
-        "Thursday": [
-            {"time":"08:00-08:50","course":"ECEg3205","title":"Digital Signal Processing"},
-            {"time":"10:00-10:50","course":"ECEg3103","title":"Probability & Random Processes"},
-            {"time":"14:00-15:50","course":"Phys2208","title":"Applied Modern Physics Tutorial"},
-        ],
-        "Friday": [
-            {"time":"08:00-08:50","course":"LART2002","title":"General Psychology and Life Skills"},
-            {"time":"14:00-15:50","course":"ECEg3205","title":"Digital Signal Processing Tutorial"},
-        ],
-    },
-    "S2": {
-        "Monday": [
-            {"time":"08:00-08:50","course":"Phys2208","title":"Applied Modern Physics"},
-            {"time":"11:00-11:50","course":"ECEg3201","title":"Digital Logic Design"},
-            {"time":"14:00-18:00","course":"ECEg3201","title":"G4 Lab","group":"G4","kind":"lab"},
-        ],
-        "Tuesday": [
-            {"time":"08:00-08:50","course":"ECEg3103","title":"Probability & Random Processes"},
-            {"time":"10:00-10:50","course":"ECEg3205","title":"Digital Signal Processing"},
-            {"time":"14:00-15:50","course":"EPCE3201","title":"Network Analysis & Synthesis Tutorial"},
-        ],
-        "Wednesday": [
-            {"time":"08:00-08:50","course":"ECEg3205","title":"Digital Signal Processing Tutorial"},
-            {"time":"14:00-15:50","course":"ECEg3103","title":"Probability & Random Processes Tutorial"},
-        ],
-        "Thursday": [
-            {"time":"08:00-08:50","course":"EPCE3201","title":"Network Analysis & Synthesis"},
-            {"time":"10:00-10:50","course":"Phys2208","title":"Applied Modern Physics"},
-            {"time":"14:00-15:50","course":"ECEg3201","title":"Digital Logic Design Tutorial"},
-        ],
-        "Friday": [
-            {"time":"08:00-08:50","course":"LART2002","title":"General Psychology and Life Skills"},
-            {"time":"14:00-18:00","course":"ECEg3201","title":"G3 Lab","group":"G3","kind":"lab"},
-        ],
-    },
-    "S3": {
-        "Monday": [
-            {"time":"08:00-11:00","course":"ECEg3201","title":"G5 Lab","group":"G5","kind":"lab"},
-            {"time":"14:00-15:50","course":"ECEg3103","title":"Probability & Random Processes Tutorial"},
-        ],
-        "Tuesday": [
-            {"time":"08:00-08:50","course":"EPCE3201","title":"Network Analysis & Synthesis"},
-            {"time":"10:00-10:50","course":"Phys2208","title":"Applied Modern Physics"},
-            {"time":"14:00-15:50","course":"ECEg3205","title":"Digital Signal Processing Tutorial"},
-        ],
-        "Wednesday": [
-            {"time":"08:00-11:00","course":"ECEg3201","title":"G6 Lab","group":"G6","kind":"lab"},
-            {"time":"14:00-15:50","course":"ECEg3201","title":"Digital Logic Design Tutorial"},
-        ],
-        "Thursday": [
-            {"time":"08:00-08:50","course":"ECEg3103","title":"Probability & Random Processes"},
-            {"time":"10:00-10:50","course":"ECEg3205","title":"Digital Signal Processing"},
-            {"time":"14:00-15:50","course":"EPCE3201","title":"Network Analysis & Synthesis Tutorial"},
-        ],
-        "Friday": [
-            {"time":"08:00-08:50","course":"Phys2208","title":"Applied Modern Physics"},
-            {"time":"10:00-10:50","course":"ECEg3201","title":"Digital Logic Design"},
-            {"time":"14:00-15:50","course":"LART2002","title":"General Psychology and Life Skills"},
-        ],
-    },
-}
-
-GROUP_TO_SECTION = {g: meta["section"] for g, meta in SCHEDULE_META["groups"].items()}
-
 
 
 def course_display(code):
@@ -2674,6 +2571,288 @@ def api_send_file():
     return jsonify({"ok": True}), 200
 
 
+# ===========================================================================
+#  CHATGPT PUBLIC SHARED-LINK LIBRARY
+# ===========================================================================
+SHARED_CHATS_FILE = "shared_chats.json"
+
+
+def _valid_chatgpt_share_url(value):
+    """Accept only HTTPS public ChatGPT share URLs (current and legacy hosts)."""
+    try:
+        parsed = urlparse((value or "").strip())
+        if parsed.scheme != "https" or parsed.hostname not in {"chatgpt.com", "chat.openai.com"}:
+            return False
+        if parsed.username or parsed.password or parsed.port not in (None, 443):
+            return False
+        if parsed.query or parsed.fragment:
+            return False
+        return bool(re.fullmatch(r"/share/[A-Za-z0-9_-]+/?", parsed.path))
+    except Exception:
+        return False
+
+
+def _shared_chats_list():
+    data = load_json(SHARED_CHATS_FILE)
+    if isinstance(data, dict):
+        return [x for x in data.values() if isinstance(x, dict)]
+    return data if isinstance(data, list) else []
+
+
+@app.route('/api/shared_chats', methods=['GET'])
+def api_shared_chats():
+    user = get_auth_user()
+    if not user:
+        return jsonify({"error": "Unauthorized"}), 401
+    records = _shared_chats_list()
+    return jsonify([x for x in records if isinstance(x, dict) and x.get("status") == "approved"]), 200
+
+
+@app.route('/api/shared_chats/categories', methods=['GET'])
+def api_shared_chat_categories():
+    user = get_auth_user()
+    if not user:
+        return jsonify({"error": "Unauthorized"}), 401
+    categories = sorted({str(x.get("category", "")).strip() for x in _shared_chats_list()
+                         if isinstance(x, dict) and x.get("status") == "approved" and x.get("category")})
+    return jsonify(categories), 200
+
+
+@app.route('/api/shared_chats', methods=['POST'])
+def api_submit_shared_chat():
+    user = get_auth_user()
+    if not user:
+        return jsonify({"error": "Unauthorized"}), 401
+    body = request.get_json(silent=True) or {}
+    title = str(body.get("title") or "").strip()
+    url = str(body.get("url") or "").strip()
+    description = str(body.get("description") or "").strip()
+    category = str(body.get("category") or "").strip()
+    if not title or len(title) > 120:
+        return jsonify({"error": "Title is required and must be 120 characters or fewer."}), 400
+    if not _valid_chatgpt_share_url(url):
+        return jsonify({"error": "Enter a valid public ChatGPT share URL (https://chatgpt.com/share/...)."}), 400
+    if len(description) > 500 or not category or len(category) > 80:
+        return jsonify({"error": "Category is required; description must be 500 characters or fewer."}), 400
+
+    admin = bool(is_admin(user))
+    record = {
+        "id": uuid.uuid4().hex,
+        "title": title,
+        "url": url,
+        "description": description,
+        "category": category,
+        "contributor": {
+            "user_id": str(user.get("id")),
+            "username": user.get("username") or "",
+            "name": (user.get("first_name") or "Student") + ((" " + user.get("last_name")) if user.get("last_name") else ""),
+        },
+        "submitted_at": _now_iso(),
+        "status": "approved" if admin else "pending",
+        "uploaded_by_admin": admin,
+    }
+    duplicate = {"value": False}
+    def mutator(data):
+        if isinstance(data, dict):
+            existing = data.values()
+        elif isinstance(data, list):
+            existing = data
+        else:
+            return False
+        normalized = urlparse(url).path.rstrip("/").lower()
+        if any(isinstance(x, dict) and urlparse(str(x.get("url", ""))).path.rstrip("/").lower() == normalized for x in existing):
+            duplicate["value"] = True
+            return False
+        if isinstance(data, dict):
+            data[record["id"]] = record
+        else:
+            data.append(record)
+        return True
+    saved = update_json(SHARED_CHATS_FILE, mutator)
+    if saved is None:
+        return jsonify({"error": "Could not save the link. Please try again."}), 500
+    if duplicate["value"]:
+        return jsonify({"error": "This ChatGPT shared link has already been submitted."}), 409
+    return jsonify({"ok": True, "status": record["status"], "message": "Published." if admin else "Submitted for administrator approval."}), 201
+
+
+@app.route('/api/shared_chats/manage', methods=['GET'])
+def api_manage_shared_chats():
+    user = get_auth_user()
+    if not user or not is_admin(user):
+        return jsonify({"error": "Forbidden"}), 403
+    return jsonify(_shared_chats_list()), 200
+
+
+def _moderate_shared_chat(chat_id, status):
+    changed = {"found": False}
+    def mutator(data):
+        if isinstance(data, dict):
+            item = data.get(chat_id)
+            candidates = [item] if isinstance(item, dict) else []
+        elif isinstance(data, list):
+            candidates = data
+        else:
+            return False
+        for item in candidates:
+            if isinstance(item, dict) and item.get("id") == chat_id:
+                item["status"] = status
+                item["reviewed_at"] = _now_iso()
+                changed["found"] = True
+                return True
+        return False
+    result = update_json(SHARED_CHATS_FILE, mutator)
+    return result is not None and changed["found"], result is None
+
+
+@app.route('/api/shared_chats/<chat_id>/approve', methods=['POST'])
+def api_approve_shared_chat(chat_id):
+    user = get_auth_user()
+    if not user or not is_admin(user):
+        return jsonify({"error": "Forbidden"}), 403
+    found, failed = _moderate_shared_chat(chat_id, "approved")
+    if failed: return jsonify({"error": "Could not update the link."}), 500
+    if not found: return jsonify({"error": "Link not found."}), 404
+    return jsonify({"ok": True}), 200
+
+
+@app.route('/api/shared_chats/<chat_id>/reject', methods=['POST'])
+def api_reject_shared_chat(chat_id):
+    user = get_auth_user()
+    if not user or not is_admin(user):
+        return jsonify({"error": "Forbidden"}), 403
+    found, failed = _moderate_shared_chat(chat_id, "rejected")
+    if failed: return jsonify({"error": "Could not update the link."}), 500
+    if not found: return jsonify({"error": "Link not found."}), 404
+    return jsonify({"ok": True}), 200
+
+
+@app.route('/api/shared_chats/<chat_id>', methods=['DELETE'])
+def api_delete_shared_chat(chat_id):
+    user = get_auth_user()
+    if not user or not is_admin(user):
+        return jsonify({"error": "Forbidden"}), 403
+    removed = {"found": False}
+    def mutator(data):
+        if isinstance(data, dict):
+            removed["found"] = chat_id in data
+            data.pop(chat_id, None)
+            return True
+        if isinstance(data, list):
+            kept = [x for x in data if not (isinstance(x, dict) and x.get("id") == chat_id)]
+            removed["found"] = len(kept) != len(data)
+            data[:] = kept
+            return True
+        return False
+    result = update_json(SHARED_CHATS_FILE, mutator)
+    if result is None: return jsonify({"error": "Could not delete the link."}), 500
+    if not removed["found"]: return jsonify({"error": "Link not found."}), 404
+    return jsonify({"ok": True}), 200
+
+
+# ===========================================================================
+#  ASYNCHRONOUS WHOLE-FOLDER TELEGRAM DELIVERY
+# ===========================================================================
+_folder_send_jobs = {}
+_folder_send_lock = threading.Lock()
+_folder_send_pool = ThreadPoolExecutor(max_workers=3)
+
+
+def _run_folder_send(job_id, chat_id, items):
+    with _folder_send_lock:
+        job = _folder_send_jobs.get(job_id)
+        if not job: return
+        job["status"] = "running"
+    for item in items:
+        name = str(item.get("name") or item.get("file_name") or "Unnamed file")
+        file_id = item.get("file_id")
+        try:
+            if not file_id:
+                raise ValueError("Missing Telegram file ID")
+            caption = (str(item.get("name") or name))[:1000] or None
+            for attempt in range(3):
+                try:
+                    if item.get("content_type") == "photo":
+                        bot.send_photo(chat_id, file_id, caption=caption)
+                    else:
+                        bot.send_document(chat_id, file_id, caption=caption)
+                    break
+                except Exception as send_error:
+                    result_json = getattr(send_error, "result_json", {}) or {}
+                    parameters = result_json.get("parameters", {}) if isinstance(result_json, dict) else {}
+                    retry_after = parameters.get("retry_after") if isinstance(parameters, dict) else None
+                    if retry_after and attempt < 2:
+                        time.sleep(min(max(int(retry_after), 1), 30))
+                        continue
+                    raise
+            with _folder_send_lock:
+                job = _folder_send_jobs.get(job_id)
+                if not job: return
+                job["sent"] += 1
+        except Exception as exc:
+            reason = str(exc)
+            log.warning("Folder delivery failed for user=%s file=%s: %s", chat_id, name, reason)
+            with _folder_send_lock:
+                job = _folder_send_jobs.get(job_id)
+                if not job: return
+                job["failed"] += 1
+                if len(job["failures"]) < 30:
+                    job["failures"].append({"name": name, "reason": reason[:180]})
+        # Telegram recommends spacing messages to the same private chat.
+        time.sleep(1.05)
+    with _folder_send_lock:
+        job = _folder_send_jobs.get(job_id)
+        if job:
+            job["status"] = "completed"
+            job["finished_at"] = _now_iso()
+
+
+@app.route('/api/send_folder', methods=['POST'])
+def api_send_folder():
+    user = get_auth_user()
+    if not user:
+        return jsonify({"error": "Unauthorized"}), 401
+    body = request.get_json(silent=True) or {}
+    course = str(body.get("course") or "").strip()
+    mat_type = str(body.get("type") or "").strip()
+    folder_name = str(body.get("folder_name") or "").strip()
+    if not course or not mat_type or not folder_name or len(course) > 40 or len(mat_type) > 40 or len(folder_name) > 160:
+        return jsonify({"error": "Select a valid course folder."}), 400
+    materials_data = load_json(DATA_FILE)
+    items = materials_data.get(f"{course}_{mat_type}", []) if isinstance(materials_data, dict) else []
+    selected = [x for x in items if isinstance(x, dict) and (x.get("title") or "Other Files") == folder_name]
+    if not selected:
+        return jsonify({"error": "Folder not found or it is empty."}), 404
+    job_id = uuid.uuid4().hex
+    job = {"id": job_id, "user_id": str(user["id"]), "folder_name": folder_name,
+           "total": len(selected), "sent": 0, "failed": 0, "failures": [],
+           "status": "queued", "created_at": _now_iso()}
+    with _folder_send_lock:
+        # Bound process-local status memory without evicting active jobs.
+        if len(_folder_send_jobs) > 250:
+            for old_id, old_job in list(_folder_send_jobs.items()):
+                if old_job.get("status") == "completed":
+                    _folder_send_jobs.pop(old_id, None)
+                    if len(_folder_send_jobs) <= 200: break
+        _folder_send_jobs[job_id] = job
+    _folder_send_pool.submit(_run_folder_send, job_id, user["id"], selected)
+    return jsonify({"ok": True, "job_id": job_id, "total": len(selected)}), 202
+
+
+@app.route('/api/send_folder/<job_id>', methods=['GET'])
+def api_send_folder_status(job_id):
+    user = get_auth_user()
+    if not user:
+        return jsonify({"error": "Unauthorized"}), 401
+    with _folder_send_lock:
+        job = _folder_send_jobs.get(job_id)
+        if not job or job.get("user_id") != str(user["id"]):
+            return jsonify({"error": "Job not found."}), 404
+        result = dict(job)
+    result.pop("user_id", None)
+    return jsonify(result), 200
+
+
 @app.route('/api/videos', methods=['GET'])
 def get_videos():
     return jsonify(load_json(VIDEOS_FILE)), 200
@@ -2887,57 +3066,6 @@ def get_subs():
     uid = str(user["id"])
     subs = load_json(SUBS_FILE)
     return jsonify([c for c, users in (subs or {}).items() if uid in users]), 200
-
-
-# ==========================================================================
-#  SCHEDULE API + GROUP PREFERENCES
-# ==========================================================================
-def _schedule_labs_for_day(day):
-    labs = []
-    for section, days in CLASS_SCHEDULE.items():
-        for item in days.get(day, []):
-            if item.get("kind") == "lab":
-                group = item.get("group")
-                paired = SCHEDULE_META["groups"].get(group, {}).get("paired_group")
-                labs.append({
-                    "section": section, "group": group, "paired_group": paired,
-                    "time": item["time"], "course": item["course"], "title": item["title"]
-                })
-    return labs
-
-
-@app.route('/api/schedule', methods=['GET'])
-def api_schedule():
-    user = get_auth_user()
-    uid = str(user["id"]) if user else None
-    prefs = load_json(SCHEDULE_PREFS_FILE) if uid else {}
-    group = prefs.get(uid, {}).get("group") if isinstance(prefs, dict) else None
-    return jsonify({
-        "meta": SCHEDULE_META,
-        "sections": CLASS_SCHEDULE,
-        "labs": {day: _schedule_labs_for_day(day) for day in ["Monday","Tuesday","Wednesday","Thursday","Friday"]},
-        "selected_group": group,
-        "timezone": "Africa/Addis_Ababa",
-        "notification_time": "07:30",
-    }), 200
-
-
-@app.route('/api/schedule/preference', methods=['POST'])
-def api_schedule_preference():
-    user = get_auth_user()
-    if not user:
-        return jsonify({"error": "Unauthorized"}), 401
-    body = request.get_json(silent=True) or {}
-    group = str(body.get("group", "")).upper().strip()
-    if group not in GROUP_TO_SECTION:
-        return jsonify({"error": "Choose a valid group (G1-G6)."}), 400
-    uid = str(user["id"])
-    def mutator(data):
-        data[uid] = {"group": group, "updated_at": _now_iso()}
-        return True
-    if update_json(SCHEDULE_PREFS_FILE, mutator) is None:
-        return jsonify({"error": "Could not save your group."}), 500
-    return jsonify({"status": "success", "group": group, "section": GROUP_TO_SECTION[group]}), 200
 
 
 @app.route('/api/favorites', methods=['GET'])
@@ -4621,106 +4749,6 @@ def api_save_suggested_video():
     except Exception:
         log.warning("subscriber notify after save_suggested_video failed")
     return jsonify({"status": "saved", "title": clean_title}), 200
-
-
-# ==========================================================================
-#  WEEKDAY LAB REMINDERS
-#  Sends a personalized 07:30 EAT reminder Monday-Friday. Users choose G1-G6
-#  in the Mini App; the paired group is explicitly shown as FREE during the lab.
-# ==========================================================================
-try:
-    from zoneinfo import ZoneInfo
-    EAT = ZoneInfo("Africa/Addis_Ababa")
-except Exception:
-    EAT = None
-
-
-def _weekday_lab_message(group, day):
-    """Build the complete daily class timetable for a student's selected group."""
-    meta = SCHEDULE_META["groups"][group]
-    section = meta["section"]
-    paired = meta["paired_group"]
-    items = CLASS_SCHEDULE.get(section, {}).get(day, [])
-    labs = [x for x in _schedule_labs_for_day(day) if x["group"] in (group, paired)]
-    my_lab = next((x for x in labs if x["group"] == group), None)
-    paired_lab = next((x for x in labs if x["group"] == paired), None)
-
-    lines = [
-        f"📅 <b>{day.upper()} CLASS SCHEDULE</b>",
-        "",
-        "🎓 <b>Year III · Semester I</b>",
-        f"🏫 <b>{section}</b> · <b>{group}</b> · {meta['room']}",
-        "",
-        "📚 <b>Today's Classes</b>",
-    ]
-    if items:
-        for item in sorted(items, key=lambda x: x.get("time", "")):
-            is_lab = item.get("kind") == "lab"
-            # Lab entries belong only to the named group; the paired group sees the free status below.
-            if is_lab and item.get("group") != group:
-                continue
-            label = "🧪" if is_lab else "📖"
-            lines.append(
-                f"{label} <b>{item['time']}</b> — "
-                f"{escape_md(item.get('course', ''))}: {escape_md(item.get('title', ''))}"
-            )
-    else:
-        lines.append("No classes are listed for today.")
-
-    lines.append("")
-    if my_lab:
-        lines.extend([
-            "🧪 <b>YOUR GROUP HAS LAB</b>",
-            f"📚 {escape_md(my_lab['course'])} — {escape_md(my_lab['title'])}",
-            f"⏰ <b>{my_lab['time']}</b>",
-            f"🆓 <b>{paired} is free during your lab.</b>",
-        ])
-    elif paired_lab:
-        lines.extend([
-            f"🆓 <b>{group} is free during {paired}'s lab.</b>",
-            f"🧪 {paired}: {escape_md(paired_lab['course'])} — {escape_md(paired_lab['title'])}",
-            f"⏰ <b>{paired_lab['time']}</b>",
-        ])
-    else:
-        lines.append("ℹ️ No group lab is scheduled for your group or its paired group today.")
-
-    lines.extend(["", "📲 Open @astuece2026_bot for the full timetable and updates."])
-    return "\n".join(lines)
-
-
-def _send_weekday_schedule_reminders():
-    prefs = load_json(SCHEDULE_PREFS_FILE) or {}
-    if not isinstance(prefs, dict):
-        return
-    now = datetime.now(EAT) if EAT else datetime.now()
-    day = now.strftime("%A")
-    if day not in {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"}:
-        return
-    recipients = {}
-    for uid, pref in prefs.items():
-        group = str((pref or {}).get("group", "")).upper()
-        if group in GROUP_TO_SECTION:
-            recipients.setdefault(group, []).append(uid)
-    for group, uids in recipients.items():
-        enqueue_notify(uids, _weekday_lab_message(group, day))
-
-
-def _schedule_reminder_worker():
-    last_key = None
-    while True:
-        try:
-            now = datetime.now(EAT) if EAT else datetime.now()
-            key = now.strftime("%Y-%m-%d %H:%M")
-            # 07:30 Africa/Addis_Ababa, Monday-Friday.
-            if now.weekday() < 5 and now.hour == 7 and now.minute == 30 and key != last_key:
-                last_key = key
-                _send_weekday_schedule_reminders()
-        except Exception:
-            log.exception("Schedule reminder worker failed")
-        time.sleep(20)
-
-
-threading.Thread(target=_schedule_reminder_worker, daemon=True, name="schedule-reminders").start()
 
 
 # ==========================================================================
