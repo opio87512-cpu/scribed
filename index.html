@@ -584,10 +584,10 @@
                 <div class="menu-label">Upload Files</div>
                 <div class="menu-sub">Contribute to community</div>
             </div>
-            <div class="menu-card" onclick="switchSection('schedule')">
-                <i class="fa-solid fa-calendar-days menu-icon"></i>
-                <div class="menu-label">Class Schedule</div>
-                <div class="menu-sub">Year III · Sem I · G1–G6</div>
+            <div class="menu-card" onclick="switchSection('sharedChats')">
+                <i class="fa-solid fa-comments menu-icon"></i>
+                <div class="menu-label">ChatGPT Shared Links</div>
+                <div class="menu-sub">Explore public study conversations</div>
             </div>
             <div class="menu-card" onclick="switchSection('video')">
                 <i class="fa-brands fa-youtube menu-icon"></i>
@@ -637,30 +637,25 @@
         </div>
     </div>
 
-    <!-- YEAR III SEMESTER I SCHEDULE -->
-    <div id="scheduleSection" class="section card-container">
-        <div class="schedule-head">
-            <h2 style="margin:0 0 6px;"><i class="fa-solid fa-calendar-days" style="color:var(--btn-color)"></i> Year III · Semester I Schedule</h2>
-            <p style="margin:0;color:var(--hint-color);font-size:13px;">ASTU ECE · 2019 (2026/27) · B518 R4/R5/R6</p>
+    <!-- CHATGPT PUBLIC SHARED-LINK LIBRARY -->
+    <div id="sharedChatsSection" class="section card-container">
+        <h3 style="margin-top:0;"><i class="fa-solid fa-comments" style="color:var(--btn-color)"></i> ChatGPT Shared Links</h3>
+        <p style="font-size:13px;color:var(--hint-color);">Discover public ChatGPT conversations shared by the ASTU ECE community. Student submissions appear after administrator approval.</p>
+        <button type="button" class="action-btn" onclick="document.getElementById('sharedChatFormWrap').hidden = !document.getElementById('sharedChatFormWrap').hidden"><i class="fa-solid fa-plus"></i> Upload ChatGPT Link</button>
+        <div id="sharedChatFormWrap" hidden style="margin-top:15px;">
+            <form id="sharedChatForm">
+                <div class="form-group"><label for="sharedChatTitle">Chat title</label><input id="sharedChatTitle" maxlength="120" required placeholder="e.g. Chapter 5 Random Processes Explained"></div>
+                <div class="form-group"><label for="sharedChatUrl">Public ChatGPT shared URL</label><input id="sharedChatUrl" type="url" required placeholder="https://chatgpt.com/share/..."></div>
+                <div class="form-group"><label for="sharedChatDescription">Short description</label><textarea id="sharedChatDescription" maxlength="500" rows="3" placeholder="What will students learn from this conversation?"></textarea></div>
+                <div class="form-group"><label for="sharedChatCategory">Course or category</label><input id="sharedChatCategory" maxlength="80" required placeholder="e.g. ECEg3103 / Applied Physics"></div>
+                <button type="submit" id="sharedChatSubmit"><i class="fa-solid fa-paper-plane"></i> Submit Link</button>
+            </form>
         </div>
-        <div class="schedule-group-picker">
-            <label for="scheduleGroup"><b>Your Group</b></label>
-            <select id="scheduleGroup">
-                <option value="">Select your group...</option>
-                <option value="G1">G1 · Section 1 (G1/G2)</option>
-                <option value="G2">G2 · Section 1 (G1/G2)</option>
-                <option value="G3">G3 · Section 2 (G3/G4)</option>
-                <option value="G4">G4 · Section 2 (G3/G4)</option>
-                <option value="G5">G5 · Section 3 (G5/G6)</option>
-                <option value="G6">G6 · Section 3 (G5/G6)</option>
-            </select>
-            <button class="action-btn" type="button" onclick="saveScheduleGroup()"><i class="fa-solid fa-bell"></i> Save & Enable Daily Reminders</button>
-            <p id="schedulePrefStatus" style="font-size:12px;color:var(--hint-color);margin:7px 0 0;"></p>
-        </div>
-        <div id="scheduleTodayCard" style="margin-top:14px;"></div>
-        <div id="scheduleDays" style="margin-top:14px;"></div>
-        <div style="margin-top:14px;padding:12px;border-radius:12px;background:var(--sec-bg);font-size:12px;color:var(--hint-color);">
-            🔔 <b>Daily reminders:</b> Monday–Friday at <b>7:00 AM Ethiopia time</b>. Your reminder clearly tells you when your group has a lab and when the paired group is free.
+        <div id="sharedChatsList" style="margin-top:18px;"><div class="empty-state">Loading shared links…</div></div>
+        <div class="admin-only" id="sharedChatsAdmin" style="margin-top:24px;border-top:1px solid var(--hint-color);padding-top:18px;">
+            <h3><i class="fa-solid fa-shield-halved"></i> Administrator Management</h3>
+            <p style="font-size:12px;color:var(--hint-color);">Review pending submissions, manage published links, and remove any record.</p>
+            <div id="sharedChatsManageList"></div>
         </div>
     </div>
 
@@ -1199,6 +1194,137 @@
             document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
         }
 
+        const isClientAdmin = ADMIN_IDS.indexOf(myUserId) !== -1;
+
+        async function loadSharedChats() {
+            const list = document.getElementById('sharedChatsList');
+            if (!list) return;
+            try {
+                const response = await api('/api/shared_chats');
+                const records = await response.json();
+                renderSharedChats(Array.isArray(records) ? records : []);
+                if (isClientAdmin) await loadSharedChatsManagement();
+            } catch (e) {
+                list.innerHTML = '<div class="error-banner">Could not load shared links. ' + esc(e.message) + '</div>';
+            }
+        }
+
+        function renderSharedChats(records) {
+            const list = document.getElementById('sharedChatsList');
+            if (!list) return;
+            if (!records.length) {
+                list.innerHTML = '<div class="empty-state"><i class="fa-solid fa-comments"></i><br>No approved shared links yet. You can contribute one above.</div>';
+                return;
+            }
+            list.innerHTML = records.map(item => '<div class="material-card" style="align-items:flex-start;"><div class="material-info">'
+                + '<span class="material-name">' + esc(item.title) + '</span>'
+                + '<span class="material-type" style="text-transform:none;">' + esc(item.category || 'General') + '</span>'
+                + '<span style="font-size:13px;color:var(--hint-color);white-space:normal;">' + esc(item.description || '') + '</span>'
+                + '<span style="font-size:11px;color:var(--hint-color);">Shared by ' + esc((item.contributor && (item.contributor.name || item.contributor.username)) || 'ASTU ECE student') + '</span>'
+                + '<a class="dl-btn" style="width:max-content;margin-top:6px;" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer">Open ChatGPT Conversation</a>'
+                + '</div></div>').join('');
+        }
+
+        async function loadSharedChatsManagement() {
+            const host = document.getElementById('sharedChatsManageList');
+            if (!host || !isClientAdmin) return;
+            try {
+                const response = await api('/api/shared_chats/manage');
+                const records = await response.json();
+                if (!records.length) { host.innerHTML = '<div class="empty-state">No submissions yet.</div>'; return; }
+                host.innerHTML = records.map(item => {
+                    const status = String(item.status || 'pending');
+                    const who = item.uploaded_by_admin ? 'Administrator upload' : 'Student submission';
+                    let actions = '';
+                    if (status !== 'approved') actions += '<button type="button" class="dl-btn" data-chat-action="approve" data-chat-id="' + esc(item.id) + '">Approve</button>';
+                    if (status !== 'rejected') actions += '<button type="button" class="dl-btn" data-chat-action="reject" data-chat-id="' + esc(item.id) + '">Reject</button>';
+                    actions += '<button type="button" class="dl-btn" style="color:#d32f2f;" data-chat-action="delete" data-chat-id="' + esc(item.id) + '">Delete</button>';
+                    return '<div class="material-card" style="align-items:flex-start;"><div class="material-info"><b>' + esc(item.title) + '</b>'
+                        + '<span class="material-type" style="text-transform:none;">' + esc(item.category) + ' · ' + esc(status.toUpperCase()) + '</span>'
+                        + '<span style="font-size:11px;color:var(--hint-color);">' + who + ' · ' + esc((item.contributor && item.contributor.name) || 'Unknown contributor') + '</span>'
+                        + '<a href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer">View submitted link</a>'
+                        + '<div class="card-actions" style="flex-wrap:wrap;margin-top:8px;">' + actions + '</div></div></div>';
+                }).join('');
+            } catch (e) { host.innerHTML = '<div class="error-banner">Could not load management records: ' + esc(e.message) + '</div>'; }
+        }
+
+        async function moderateSharedChat(id, action) {
+            if (!isClientAdmin) return;
+            if (action === 'delete' && !window.confirm('Delete this shared ChatGPT link permanently?')) return;
+            try {
+                const method = action === 'delete' ? 'DELETE' : 'POST';
+                const path = action === 'delete' ? '/api/shared_chats/' + encodeURIComponent(id) : '/api/shared_chats/' + encodeURIComponent(id) + '/' + action;
+                await api(path, { method });
+                await loadSharedChats();
+                tg.showAlert(action === 'delete' ? 'Link deleted.' : (action === 'approve' ? 'Link approved.' : 'Link rejected.'));
+            } catch (e) { tg.showAlert('Could not ' + action + ' link: ' + e.message); }
+        }
+
+        document.addEventListener('click', function(e) {
+            const button = e.target.closest('[data-chat-action]');
+            if (button) moderateSharedChat(button.dataset.chatId, button.dataset.chatAction);
+        });
+
+        document.getElementById('sharedChatForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const button = document.getElementById('sharedChatSubmit');
+            button.disabled = true;
+            try {
+                const payload = {
+                    title: document.getElementById('sharedChatTitle').value.trim(),
+                    url: document.getElementById('sharedChatUrl').value.trim(),
+                    description: document.getElementById('sharedChatDescription').value.trim(),
+                    category: document.getElementById('sharedChatCategory').value.trim()
+                };
+                const response = await api('/api/shared_chats', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+                const result = await response.json();
+                this.reset();
+                document.getElementById('sharedChatFormWrap').hidden = true;
+                tg.showAlert(result.message || 'Link submitted.');
+                await loadSharedChats();
+            } catch (e) { tg.showAlert(e.message || 'Could not submit the link.'); }
+            finally { button.disabled = false; }
+        });
+
+        async function sendCurrentFolderToTelegram() {
+            if (!activeFolderContext) return;
+            const context = activeFolderContext;
+            const parts = context.key.split('_');
+            const course = parts.shift();
+            const type = parts.join('_');
+            const folderItems = (allMaterials[context.key] || []).filter(item => (item.title || 'Other Files') === context.folderName);
+            if (!folderItems.length) { tg.showAlert('This folder is empty.'); return; }
+            const confirmed = await new Promise(resolve => tg.showConfirm(
+                'Send all ' + folderItems.length + ' files from "' + context.folderName + '" to your Telegram chat?', resolve));
+            if (!confirmed) return;
+            const button = document.getElementById('sendFolderBtn');
+            const status = document.getElementById('folderSendStatus');
+            if (button) button.disabled = true;
+            if (status) status.textContent = 'Preparing folder delivery…';
+            try {
+                const startResponse = await api('/api/send_folder', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({course, type, folder_name:context.folderName}) });
+                const started = await startResponse.json();
+                const jobId = started.job_id;
+                let done = false;
+                while (!done) {
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    const progressResponse = await api('/api/send_folder/' + encodeURIComponent(jobId));
+                    const progress = await progressResponse.json();
+                    if (status) status.textContent = 'Sending… ' + (progress.sent + progress.failed) + ' / ' + progress.total + ' processed (' + progress.sent + ' sent, ' + progress.failed + ' failed).';
+                    done = progress.status === 'completed';
+                    if (done) {
+                        const summary = 'Folder sending completed. ' + progress.sent + ' files sent successfully; ' + progress.failed + ' failed.';
+                        if (status) status.textContent = summary;
+                        tg.showAlert(summary + (progress.failed ? '\nSome files could not be delivered. Please try those files individually.' : ''));
+                    }
+                }
+            } catch (e) {
+                if (status) status.textContent = 'Folder sending failed: ' + e.message;
+                tg.showAlert(e.message === 'bot_blocked' ? 'Open the bot chat, press Start, then try again.' : 'Could not send this folder: ' + e.message);
+            } finally { if (button) button.disabled = false; }
+        }
+        window.sendCurrentFolderToTelegram = sendCurrentFolderToTelegram;
+
         let userSubs = [];
         let activeExams = {};
         let allNews = [];
@@ -1505,7 +1631,6 @@
             'menu': '<i class="fa-solid fa-graduation-cap" style="color:var(--btn-color)"></i> ASTU ECE Portal',
             'find': '<i class="fa-solid fa-book" style="color:var(--btn-color)"></i> Materials',
             'upload': '<i class="fa-solid fa-cloud-arrow-up" style="color:var(--btn-color)"></i> Upload Material',
-            'schedule': '<i class="fa-solid fa-calendar-days" style="color:var(--btn-color)"></i> Class Schedule',
             'video': '<i class="fa-brands fa-youtube" style="color:var(--btn-color)"></i> Video Tutorials',
             'gpa': '<i class="fa-solid fa-calculator" style="color:var(--btn-color)"></i> GPA Calculator',
             'game': '<i class="fa-solid fa-bomb" style="color:var(--btn-color)"></i> Minesweeper',
@@ -1514,6 +1639,7 @@
             'feedback': '<i class="fa-solid fa-star-half-stroke" style="color:var(--btn-color)"></i> Rate & Feedback',
             'help': '<i class="fa-solid fa-circle-question" style="color:var(--btn-color)"></i> Help & FAQ',
             'adminNews': '<i class="fa-solid fa-shield-halved" style="color:#d32f2f"></i> Admin Portal',
+            'sharedChats': '<i class="fa-solid fa-comments" style="color:var(--btn-color)"></i> ChatGPT Shared Links',
             'news': '<i class="fa-solid fa-bell" style="color:var(--btn-color)"></i> Announcements',
             'requests': '<i class="fa-solid fa-hand-holding-heart" style="color:var(--btn-color)"></i> Request a Resource',
             'leaderboard': '<i class="fa-solid fa-ranking-star" style="color:var(--btn-color)"></i> Popular Files'
@@ -1532,7 +1658,6 @@
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 
             if (sec === 'upload') document.getElementById('uploadSection').classList.add('active');
-            else if (sec === 'schedule') { document.getElementById('scheduleSection').classList.add('active'); await loadSchedule(); }
             else if (sec === 'find') { document.getElementById('findSection').classList.add('active'); if (Object.keys(allMaterials).length === 0) await fetchAllMaterials(); else renderMaterials(); }
             else if (sec === 'video') { document.getElementById('videoSection').classList.add('active'); if (Object.keys(allVideos).length === 0) await fetchAllVideos(); else renderVideos(); }
             else if (sec === 'gpa') document.getElementById('gpaSection').classList.add('active');
@@ -1542,6 +1667,7 @@
             else if (sec === 'feedback') document.getElementById('feedbackSection').classList.add('active');
             else if (sec === 'help') document.getElementById('helpSection').classList.add('active');
             else if (sec === 'adminNews') document.getElementById('adminNewsSection').classList.add('active');
+            else if (sec === 'sharedChats') { document.getElementById('sharedChatsSection').classList.add('active'); await loadSharedChats(); }
             else if (sec === 'news') { document.getElementById('newsSection').classList.add('active'); renderNewsList(); markNewsSeen(); }
             else if (sec === 'requests') { document.getElementById('requestsSection').classList.add('active'); }
             else if (sec === 'leaderboard') { document.getElementById('leaderboardSection').classList.add('active'); loadLeaderboard(); }
@@ -1622,6 +1748,7 @@
 
                 html += '<button type="button" class="action-btn" style="margin-bottom: 15px; background: var(--bg-color); color: var(--text-color); border: 1px solid rgba(142, 142, 147, 0.2); box-shadow:none;" onclick="window.backToFolders()"><i class="fa-solid fa-arrow-left"></i> Back to Folders</button>';
                 html += '<div style="margin-bottom:15px; font-weight:600; color:var(--text-color); font-size:16px; word-break: break-word; overflow-wrap: anywhere;">📁 ' + esc(folderName) + ' <span style="color:var(--hint-color); font-weight:normal; font-size:13px;">(' + items.length + ' files)</span></div>';
+                html += '<button type="button" class="action-btn" id="sendFolderBtn" style="margin-bottom:12px;" onclick="sendCurrentFolderToTelegram()"><i class="fa-brands fa-telegram"></i> Send Entire Folder to Telegram</button><div id="folderSendStatus" style="font-size:12px;color:var(--hint-color);margin-bottom:12px;"></div>';
                 
                 items.forEach(item => {
                     const pdfUrl = item.direct_pdf_url || '#';
@@ -3096,609 +3223,6 @@
             }
         }
 
-        // ----- class schedule -----
-        let scheduleData = null;
-        const scheduleDaysOrder = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
-
-        async function loadSchedule() {
-            const daysEl = document.getElementById('scheduleDays');
-            const todayEl = document.getElementById('scheduleTodayCard');
-            try {
-                const res = await api('/api/schedule');
-                scheduleData = await res.json();
-                const picker = document.getElementById('scheduleGroup');
-                if (scheduleData.selected_group && picker) picker.value = scheduleData.selected_group;
-                renderSchedule();
-            } catch (e) {
-                if (todayEl) todayEl.innerHTML = '<div class="error-banner">⚠️ Couldn\'t load the schedule. Please try again.</div>';
-                if (daysEl) daysEl.innerHTML = '';
-            }
-        }
-
-        function scheduleDayCard(day, entries, selectedGroup) {
-            const meta = scheduleData.meta.groups[selectedGroup] || {};
-            const paired = meta.paired_group || '';
-            let html = '<div class="schedule-day-card"><div class="schedule-day-title">' + esc(day) + '</div>';
-            if (!entries || !entries.length) {
-                html += '<div class="schedule-free">No classes listed.</div></div>';
-                return html;
-            }
-            entries.forEach(function (item) {
-                const isMine = item.group === selectedGroup;
-                const isPaired = item.group === paired;
-                const cls = item.kind === 'lab' ? (isMine ? 'schedule-lab mine' : 'schedule-lab') : 'schedule-class';
-                html += '<div class="' + cls + '">' +
-                    '<div class="schedule-time">' + esc(item.time) + '</div>' +
-                    '<div class="schedule-entry-main"><b>' + esc(item.course) + '</b><span>' + esc(item.title) + '</span>' +
-                    (item.group ? '<small>' + esc(item.group) + (isMine ? ' · YOUR LAB' : (isPaired ? ' · PAIRED GROUP' : '')) + '</small>' : '') +
-                    '</div></div>';
-            });
-            const lab = (scheduleData.labs[day] || []).find(x => x.section === meta.section);
-            if (lab && lab.group !== selectedGroup) {
-                html += '<div class="schedule-free"><i class="fa-solid fa-circle-check"></i> <b>' + esc(selectedGroup) + ' is FREE</b> while ' + esc(lab.group) + ' has the lab (' + esc(lab.time) + ').</div>';
-            } else if (lab && lab.group === selectedGroup) {
-                html += '<div class="schedule-free mine-free"><i class="fa-solid fa-flask"></i> <b>Your lab:</b> ' + esc(lab.time) + ' · ' + esc(lab.course) + '</div>';
-            }
-            html += '</div>';
-            return html;
-        }
-
-        function renderSchedule() {
-            if (!scheduleData) return;
-            const picker = document.getElementById('scheduleGroup');
-            const group = picker ? picker.value : '';
-            const todayEl = document.getElementById('scheduleTodayCard');
-            const daysEl = document.getElementById('scheduleDays');
-            if (!group) {
-                todayEl.innerHTML = '<div class="schedule-prompt"><i class="fa-solid fa-user-group"></i><br><b>Select your group</b><br><span>Choose G1–G6 to get your personalized lab/free-group reminders.</span></div>';
-                daysEl.innerHTML = '';
-                return;
-            }
-            const section = scheduleData.meta.groups[group].section;
-            const now = new Date();
-            const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-            const today = dayNames[now.getDay()];
-            const todayEntries = scheduleData.sections[section][today] || [];
-            todayEl.innerHTML = '<div class="schedule-today"><b>Today · ' + esc(today) + '</b><span>' + esc(section) + ' · ' + esc(group) + ' · Paired: ' + esc(scheduleData.meta.groups[group].paired_group) + '</span></div>' + scheduleDayCard(today, todayEntries, group);
-            daysEl.innerHTML = '<div class="schedule-grid">' + scheduleDaysOrder.map(function(day){ return scheduleDayCard(day, scheduleData.sections[section][day] || [], group); }).join('') + '</div>';
-        }
-
-        async function saveScheduleGroup() {
-            const picker = document.getElementById('scheduleGroup');
-            const status = document.getElementById('schedulePrefStatus');
-            const group = picker && picker.value;
-            if (!group) { tg.showAlert('Please select your group first.'); return; }
-            try {
-                await api('/api/schedule/preference', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({group:group}) });
-                status.textContent = '✅ Saved ' + group + '. You will receive Monday–Friday reminders at 7:00 AM Ethiopia time.';
-                renderSchedule();
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-            } catch (e) { status.textContent = '⚠️ ' + (e.message || 'Could not save group.'); }
-        }
-        window.saveScheduleGroup = saveScheduleGroup;
-        window.loadSchedule = loadSchedule;
-
-        // ----- navigation -----
-        function pvGo(n) {
-            if (!pv.pages.length) return;
-            n = Math.max(1, Math.min(pv.pages.length, n | 0));
-            pvWrap.scrollTop = pv.pages[n - 1].el.offsetTop - 8;
-            pv.cur = n;
-            pvEl('pdf-page-input').value = n;
-        }
-
-        function pvUpdateCur() {
-            if (!pv.pages.length) return;
-            const mid = pvWrap.scrollTop + pvWrap.clientHeight / 3;
-            let n = 1;
-            for (let i = 0; i < pv.pages.length; i++) { if (pv.pages[i].el.offsetTop <= mid) n = i + 1; else break; }
-            pv.cur = n;
-            const inp = pvEl('pdf-page-input');
-            if (document.activeElement !== inp) inp.value = n;
-            try { localStorage.setItem(pv.key, n); } catch (_) {}
-        }
-
-        pvWrap.addEventListener('scroll', function() {
-            if (pv.raf) return;
-            pv.raf = requestAnimationFrame(function() { pv.raf = 0; pvUpdateCur(); });
-        }, { passive: true });
-
-        pvEl('pdf-page-input').addEventListener('change', function() { pvGo(parseInt(this.value, 10) || pv.cur); this.blur(); });
-
-        // ----- zoom -----
-        function pvSetZoom(z) {
-            z = Math.max(PV_MIN, Math.min(PV_MAX, z));
-            if (!pv.doc || Math.abs(z - pv.zoom) < 0.001) return;
-            const cur = pv.pages[pv.cur - 1];
-            const frac = (pvWrap.scrollTop - cur.el.offsetTop) / cur.el.offsetHeight;
-            pv.zoom = z;
-            pvLayout();
-            pvWrap.scrollTop = cur.el.offsetTop + frac * cur.el.offsetHeight;
-            pv.pages.forEach(function(pg) { if (pg.rendered) pvRender(pg); });
-            pvEl('pdf-zoom-label').textContent = Math.round(z * 100) + '%';
-        }
-        window.pvZoomBy = function(d) { pvSetZoom(Math.round((pv.zoom + d) * 100) / 100); };
-        window.pvFit = function() { pvSetZoom(1); };
-
-        let pvPinch = null;
-        const pvDist = function(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
-        pvWrap.addEventListener('touchstart', function(e) { if (e.touches.length === 2) pvPinch = { d: pvDist(e.touches), r: 1 }; }, { passive: true });
-        pvWrap.addEventListener('touchmove', function(e) {
-            if (!pvPinch || e.touches.length !== 2) return;
-            e.preventDefault();
-            pvPinch.r = Math.max(PV_MIN / pv.zoom, Math.min(PV_MAX / pv.zoom, pvDist(e.touches) / pvPinch.d));
-            pvEl('pdf-pages').style.transform = 'scale(' + pvPinch.r + ')';
-        }, { passive: false });
-        pvWrap.addEventListener('touchend', function(e) {
-            if (!pvPinch || e.touches.length >= 2) return;
-            const r = pvPinch.r; pvPinch = null;
-            pvEl('pdf-pages').style.transform = '';
-            pvSetZoom(pv.zoom * r);
-        });
-
-        window.addEventListener('resize', function() {
-            if (!pv.doc) return;
-            pvLayout();
-            pv.pages.forEach(function(pg) { if (pg.rendered) pvRender(pg); });
-        });
-
-        // ----- search -----
-        function pvMark(pg) {
-            const q = pv.query;
-            pg.divs.forEach(function(d) { d.classList.toggle('hit', !!q && d.textContent.toLowerCase().indexOf(q) !== -1); });
-        }
-        function pvHitLabel() {
-            const l = pvEl('pdf-hit-label');
-            if (!pv.query) l.textContent = '';
-            else if (!pv.hits.length) l.textContent = 'No matches';
-            else l.textContent = (pv.hitIdx + 1) + ' of ' + pv.hits.length + ' pages';
-        }
-        async function pvSearch(q) {
-            q = q.trim().toLowerCase();
-            pv.query = q; pv.hits = []; pv.hitIdx = -1;
-            pv.pages.forEach(pvMark);
-            pvHitLabel();
-            if (!q || !pv.doc) return;
-            const doc = pv.doc, id = ++pv.searchId;
-            pvEl('pdf-hit-label').textContent = 'Searching…';
-            for (let i = 1; i <= doc.numPages; i++) {
-                if (pv.doc !== doc || id !== pv.searchId) return;
-                if (pv.txt[i] === undefined) {
-                    const tc = await (await doc.getPage(i)).getTextContent();
-                    pv.txt[i] = tc.items.map(function(it) { return it.str; }).join(' ').toLowerCase();
-                }
-                if (pv.txt[i].indexOf(q) !== -1) {
-                    pv.hits.push(i);
-                    if (pv.hitIdx < 0) { pv.hitIdx = 0; pvGo(i); }
-                }
-            }
-            if (id === pv.searchId) pvHitLabel();
-        }
-        window.pvStep = function(dir) {
-            if (!pv.hits.length) return;
-            pv.hitIdx = (pv.hitIdx + dir + pv.hits.length) % pv.hits.length;
-            pvGo(pv.hits[pv.hitIdx]);
-            pvHitLabel();
-        };
-        window.pvToggleSearch = function() {
-            const bar = pvEl('pdf-searchbar');
-            bar.hidden = !bar.hidden;
-            if (!bar.hidden) pvEl('pdf-search-input').focus();
-            else pvSearch('');
-        };
-        pvEl('pdf-search-input').addEventListener('keydown', function(e) {
-            if (e.key !== 'Enter') return;
-            e.preventDefault();
-            if (this.value.trim().toLowerCase() === pv.query && pv.hits.length) window.pvStep(1);
-            else pvSearch(this.value);
-            this.blur();
-        });
-        // ==========================================================
-
-        // ---------- GPA ----------
-        const ASTU_GRADES = { "A+": 4.0, "A": 4.0, "A-": 3.75, "B+": 3.5, "B": 3.0, "B-": 2.75, "C+": 2.5, "C": 2.0, "C-": 1.75, "D": 1.0, "F": 0.0 };
-
-        window.loadSemesterGPA = function() {
-            const y = document.getElementById('gpaYear').value;
-            const s = document.getElementById('gpaSem').value;
-            const container = document.getElementById('courseRows');
-            container.innerHTML = '';
-            const courses = (curriculum[y] && curriculum[y][s]) || [];
-            if (y && s && courses.length) {
-                courses.forEach(course => {
-                    const row = document.createElement('div');
-                    row.className = 'course-row';
-                    row.innerHTML = '<input type="text" value="' + esc(course.title) + '" readonly style="flex:2; background: var(--bg-color); opacity:0.8; font-size:12px;">'
-                        + '<input type="number" value="' + course.cr + '" class="gpa-cr" readonly style="flex:1; background: var(--bg-color); opacity:0.8; text-align:center;">'
-                        + '<select class="gpa-gr" style="flex:1"><option value="">Gr</option>' + Object.keys(ASTU_GRADES).map(g => '<option value="' + g + '">' + g + '</option>').join('') + '</select>'
-                        + '<button type="button" class="remove-btn" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>';
-                    container.appendChild(row);
-                });
-            } else {
-                for (let i = 0; i < 5; i++) addCourseRow();
-            }
-            document.getElementById('gpaResult').innerHTML = '';
-        };
-
-        window.addCourseRow = function() {
-            const row = document.createElement('div');
-            row.className = 'course-row';
-            row.innerHTML = '<input type="text" placeholder="Subject (Opt)" style="flex:2">'
-                + '<input type="number" placeholder="Cr" class="gpa-cr" style="flex:1" min="1" max="10">'
-                + '<select class="gpa-gr" style="flex:1"><option value="">Gr</option>' + Object.keys(ASTU_GRADES).map(g => '<option value="' + g + '">' + g + '</option>').join('') + '</select>'
-                + '<button type="button" class="remove-btn" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>';
-            document.getElementById('courseRows').appendChild(row);
-        };
-
-        window.calculateGPA = function() {
-            let cr = 0, pts = 0, valid = false;
-            document.querySelectorAll('.course-row').forEach(row => {
-                const c = parseFloat(row.querySelector('.gpa-cr').value);
-                const g = row.querySelector('.gpa-gr').value;
-                if (!isNaN(c) && g && ASTU_GRADES[g] !== undefined) { cr += c; pts += (c * ASTU_GRADES[g]); valid = true; }
-            });
-            const res = document.getElementById('gpaResult');
-            if (!valid) { res.innerHTML = '<span style="color:var(--hint-color);font-weight:normal;font-size:14px;">Fill at least one Credit and Grade.</span>'; return; }
-            const gpa = (pts / cr).toFixed(2);
-            res.innerHTML = '🌟 Semester GPA: <span style="color:var(--btn-color)">' + gpa + '</span> <div style="font-size:12px;color:var(--hint-color);font-weight:normal;margin-top:4px;">Total Credits: ' + cr + '</div>';
-        };
-
-        function getSemCredits(y, s) {
-            const courses = (curriculum[y] && curriculum[y][s]) || [];
-            let total = 0;
-            courses.forEach(c => total += c.cr);
-            return total;
-        }
-
-        window.addCGPARow = function() {
-            const row = document.createElement('div');
-            row.className = 'cgpa-row';
-            let options = '<option value="">Select Sem...</option>';
-            const years = Object.keys(curriculum).sort();
-            years.forEach(y => {
-                const sems = Object.keys(curriculum[y]).sort();
-                sems.forEach(s => { options += '<option value="' + y + '_' + s + '">Year ' + y + ' Sem ' + s + '</option>'; });
-            });
-            options += '<option value="custom">Custom / Other</option>';
-            row.innerHTML = '<select style="flex:2;" onchange="autoFillCr(this)">' + options + '</select>'
-                + '<input type="number" class="cgpa-cr" placeholder="Cr" style="flex:1;">'
-                + '<input type="number" class="cgpa-gpa" placeholder="GPA" step="0.01" min="0" max="4" style="flex:1;">'
-                + '<button type="button" class="remove-btn" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>';
-            document.getElementById('cgpaRows').appendChild(row);
-        };
-
-        window.autoFillCr = function(selectEl) {
-            const val = selectEl.value;
-            const crInput = selectEl.parentElement.querySelector('.cgpa-cr');
-            if (val && val !== 'custom') { const parts = val.split('_'); crInput.value = getSemCredits(parts[0], parts[1]); }
-            else crInput.value = '';
-        };
-
-        window.calculateMultiCGPA = function() {
-            let tCr = 0, tPts = 0, valid = false;
-            document.querySelectorAll('.cgpa-row').forEach(row => {
-                const cr = parseFloat(row.querySelector('.cgpa-cr').value);
-                const gpa = parseFloat(row.querySelector('.cgpa-gpa').value);
-                if (!isNaN(cr) && !isNaN(gpa)) { tCr += cr; tPts += (cr * gpa); valid = true; }
-            });
-            const res = document.getElementById('multiCgpaResult');
-            if (!valid) { res.innerHTML = '<span style="color:var(--hint-color);font-weight:normal;font-size:14px;">Please fill at least one row correctly.</span>'; return; }
-            const cgpa = (tPts / tCr).toFixed(2);
-            res.innerHTML = '🎓 Cumulative CGPA: <span style="color:var(--btn-color)">' + cgpa + '</span> <div style="font-size:12px;color:var(--hint-color);font-weight:normal;margin-top:4px;">Total Credits: ' + tCr + '</div>';
-        };
-
-        window.reportIssue = async function(type, course, title) {
-            const userComment = prompt('You are reporting an issue with "' + title + '".\n\nPlease tell the admins what is wrong with it:');
-            if (userComment === null) return;
-            try {
-                const res = await api('/api/report_issue', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type, course, title, comment: userComment }) });
-                if (res.ok) tg.showAlert("✅ Thanks! Your report has been sent to the admins.");
-            } catch (e) { tg.showAlert("⚠️ Failed to send report."); }
-        };
-
-        const upYear = document.getElementById('upYear'), upSem = document.getElementById('upSem'), upCourse = document.getElementById('upCourse'), upType = document.getElementById('upType'), fileInput = document.getElementById('fileInput'), submitBtn = document.getElementById('submitBtn');
-        upYear.onchange = () => {
-            rebuildSemesterSelect(upSem, upYear.value);
-            upCourse.innerHTML = '<option value="">Select Course...</option>'; upCourse.disabled = true;
-            upType.disabled = true; fileInput.disabled = true; submitBtn.disabled = true;
-        };
-        upSem.onchange = () => {
-            upCourse.innerHTML = '<option value="">Select Course...</option>';
-            const courses = (curriculum[upYear.value] && curriculum[upYear.value][upSem.value]) || [];
-            if (upYear.value && upSem.value && courses.length) {
-                courses.forEach(c => upCourse.innerHTML += '<option value="' + esc(c.code) + '">' + esc(c.code) + ' — ' + esc(c.title) + '</option>');
-                upCourse.disabled = false;
-            } else upCourse.disabled = true;
-            upType.disabled = true; fileInput.disabled = true; submitBtn.disabled = true;
-        };
-        upCourse.onchange = () => { upType.disabled = !upCourse.value; fileInput.disabled = true; submitBtn.disabled = true; };
-        upType.onchange = () => { fileInput.disabled = !upType.value; submitBtn.disabled = true; };
-        fileInput.onchange = () => { submitBtn.disabled = !fileInput.files.length; };
-
-        const findYear = document.getElementById('findYear'), findSem = document.getElementById('findSem'), findCourse = document.getElementById('findCourse'), findType = document.getElementById('findType');
-
-        // ---------- Shared helper: reset Course + Type dropdowns ----------
-        function resetCourseAndType() {
-            findCourse.innerHTML = '<option value="">Select Course...</option>';
-            findCourse.disabled = true;
-            filters.course = '';
-            findType.value = '';
-            findType.disabled = true;
-            filters.type = '';
-        }
-
-        // ---------- Academic Year ----------
-        findYear.onchange = () => {
-            activeFolderContext = null;
-            filters.year = findYear.value;
-
-            if (!findYear.value) {
-                rebuildSemesterSelect(findSem, '');
-                findSem.value = '';
-                filters.sem = '';
-                resetCourseAndType();
-            } else {
-                rebuildSemesterSelect(findSem, findYear.value);
-                findSem.value = '';
-                filters.sem = '';
-                resetCourseAndType();
-            }
-            renderMaterials();
-        };
-
-        // ---------- Semester ----------
-        findSem.onchange = () => {
-            activeFolderContext = null;
-            filters.sem = findSem.value;
-            resetCourseAndType();
-
-            if (findSem.value) {
-                const courses = (curriculum[filters.year] && curriculum[filters.year][filters.sem]) || [];
-                if (courses.length) {
-                    courses.forEach(c => findCourse.innerHTML += '<option value="' + esc(c.code) + '">' + esc(c.code) + ' — ' + esc(c.title) + '</option>');
-                    findCourse.disabled = false;
-                }
-            }
-            renderMaterials();
-        };
-
-        // ---------- Course ----------
-        findCourse.onchange = () => {
-            activeFolderContext = null;
-            filters.course = findCourse.value;
-
-            if (!findCourse.value) {
-                findType.value = '';
-                findType.disabled = true;
-                filters.type = '';
-            } else {
-                findType.disabled = false;
-            }
-            renderMaterials();
-        };
-
-        // ---------- Material Type ----------
-        findType.onchange = () => {
-            activeFolderContext = null;
-            filters.type = findType.value;
-            renderMaterials();
-        };
-
-        // ---------- Clear Filters ----------
-        function clearFilters() {
-            filters = { year: '', sem: '', course: '', type: '' };
-            activeFolderContext = null;
-
-            findYear.value = '';
-            findSem.innerHTML = '<option value="">Select Semester...</option>';
-            findSem.value = '';
-            findSem.disabled = true;
-            findCourse.innerHTML = '<option value="">Select Course...</option>';
-            findCourse.value = '';
-            findCourse.disabled = true;
-            findType.value = '';
-            findType.disabled = true;
-
-            renderMaterials();
-        }
-        document.getElementById('clearFiltersBtn').addEventListener('click', clearFilters);
-
-        const vidYear = document.getElementById('vidYear'), vidSem = document.getElementById('vidSem'), vidCourse = document.getElementById('vidCourse');
-
-        // ---------- Shared helper: reset Video Course dropdown ----------
-        function resetVideoCourse() {
-            vidCourse.innerHTML = '<option value="">Select Course...</option>';
-            vidCourse.disabled = true;
-            videoFilters.course = '';
-        }
-
-        // ---------- Video Academic Year ----------
-        vidYear.onchange = () => {
-            videoFilters.year = vidYear.value;
-
-            if (!vidYear.value) {
-                rebuildSemesterSelect(vidSem, '');
-                vidSem.value = '';
-                videoFilters.sem = '';
-                resetVideoCourse();
-            } else {
-                rebuildSemesterSelect(vidSem, vidYear.value);
-                vidSem.value = '';
-                videoFilters.sem = '';
-                resetVideoCourse();
-            }
-            renderVideos();
-        };
-
-        // ---------- Video Semester ----------
-        vidSem.onchange = () => {
-            videoFilters.sem = vidSem.value;
-            resetVideoCourse();
-
-            if (vidSem.value) {
-                const courses = (curriculum[videoFilters.year] && curriculum[videoFilters.year][videoFilters.sem]) || [];
-                if (courses.length) {
-                    courses.forEach(c => vidCourse.innerHTML += '<option value="' + esc(c.code) + '">' + esc(c.code) + ' — ' + esc(c.title) + '</option>');
-                    vidCourse.disabled = false;
-                }
-            }
-            renderVideos();
-        };
-
-        // ---------- Video Course ----------
-        vidCourse.onchange = () => {
-            videoFilters.course = vidCourse.value;
-            renderVideos();
-        };
-
-        // ---------- Clear Video Filters ----------
-        function clearVideoFilters() {
-            videoFilters = { year: '', sem: '', course: '' };
-
-            vidYear.value = '';
-            vidSem.innerHTML = '<option value="">Select Semester...</option>';
-            vidSem.value = '';
-            vidSem.disabled = true;
-            vidCourse.innerHTML = '<option value="">Select Course...</option>';
-            vidCourse.value = '';
-            vidCourse.disabled = true;
-
-            renderVideos();
-        }
-        document.getElementById('clearVideoFiltersBtn').addEventListener('click', clearVideoFilters);
-
-        const subVidYear = document.getElementById('subVidYear'), subVidSem = document.getElementById('subVidSem'), subVidCourse = document.getElementById('subVidCourse'), vidTitle = document.getElementById('vidTitle'), vidUrl = document.getElementById('vidUrl'), subVidBtn = document.getElementById('subVidBtn');
-        subVidYear.onchange = () => {
-            rebuildSemesterSelect(subVidSem, subVidYear.value);
-            subVidCourse.innerHTML = '<option value="">Select Course...</option>'; subVidCourse.disabled = true;
-            vidTitle.disabled = true; vidUrl.disabled = true; subVidBtn.disabled = true;
-        };
-        subVidSem.onchange = () => {
-            subVidCourse.innerHTML = '<option value="">Select Course...</option>';
-            const courses = (curriculum[subVidYear.value] && curriculum[subVidYear.value][subVidSem.value]) || [];
-            if (subVidYear.value && subVidSem.value && courses.length) {
-                courses.forEach(c => subVidCourse.innerHTML += '<option value="' + esc(c.code) + '">' + esc(c.code) + ' — ' + esc(c.title) + '</option>');
-                subVidCourse.disabled = false;
-            } else subVidCourse.disabled = true;
-            vidTitle.disabled = true; vidUrl.disabled = true; subVidBtn.disabled = true;
-        };
-        subVidCourse.onchange = () => {
-            vidTitle.disabled = !subVidCourse.value;
-            vidUrl.disabled = !subVidCourse.value;
-            subVidBtn.disabled = !subVidCourse.value;
-        };
-
-        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const files = fileInput.files;
-            if (files.length === 0) return;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading (0/' + files.length + ')...';
-            submitBtn.disabled = true;
-            let successCount = 0;
-            for (let i = 0; i < files.length; i++) {
-                const formData = new FormData();
-                formData.append('file', files[i]);
-                formData.append('course', upCourse.value);
-                formData.append('type', upType.value);
-                try {
-                    const res = await api('/api/upload', { method: 'POST', body: formData });
-                    if (res.ok) successCount++;
-                } catch (err) {}
-                if (i < files.length - 1) submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading (' + (i + 1) + '/' + files.length + ')...';
-            }
-            if (successCount > 0) {
-                tg.showAlert('✅ Success! ' + successCount + '/' + files.length + ' file(s) sent to admin for review.');
-                document.getElementById('uploadForm').reset();
-                upSem.disabled = true; upCourse.disabled = true; upType.disabled = true; fileInput.disabled = true;
-            } else tg.showAlert("⚠️ All uploads failed. Please check your connection.");
-            submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Upload to Admin';
-            submitBtn.disabled = false;
-        });
-
-        document.getElementById('videoForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            subVidBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
-            subVidBtn.disabled = true;
-            try {
-                const res = await api('/api/upload_video', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course: subVidCourse.value, title: vidTitle.value, url: vidUrl.value }) });
-                if (res.ok) {
-                    tg.showAlert("✅ Success! Video submitted for admin approval.");
-                    document.getElementById('videoForm').reset();
-                    subVidSem.disabled = true; subVidCourse.disabled = true; vidTitle.disabled = true; vidUrl.disabled = true; subVidBtn.disabled = true;
-                }
-            } catch (e) { tg.showAlert("⚠️ " + e.message); }
-            subVidBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit for Review';
-            subVidBtn.disabled = false;
-        });
-
-        document.getElementById('adminNewsForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('submitNewsBtn');
-            const title = document.getElementById('adminNewsTitle').value.trim();
-            const link = document.getElementById('adminNewsLink').value.trim();
-            if (!title || !link) { tg.showAlert("⚠️ Please fill in both title and link."); return; }
-            if (link.indexOf("https://t.me/") !== 0 && link.indexOf("http://t.me/") !== 0) {
-                tg.showAlert("⚠️ Link must be a valid Telegram post URL (https://t.me/...)");
-                return;
-            }
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Publishing...';
-            btn.disabled = true;
-            const formData = new FormData();
-            formData.append('title', title);
-            formData.append('link', link);
-            try {
-                const res = await api('/api/post_news', { method: 'POST', body: formData });
-                if (res.ok) {
-                    tg.showAlert("✅ News published! Subscribers have been notified.");
-                    document.getElementById('adminNewsForm').reset();
-                    await loadDashboardWidgets();
-                }
-            } catch (e) { tg.showAlert("⚠️ " + e.message); }
-            btn.innerHTML = '<i class="fa-solid fa-bullhorn"></i> Publish to Dashboard';
-            btn.disabled = false;
-        });
-
-        document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('submitFeedbackBtn');
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
-            btn.disabled = true;
-            const ratingInput = document.querySelector('input[name="rating"]:checked');
-            if (!ratingInput) {
-                tg.showAlert("⚠️ Please select a star rating!");
-                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Feedback';
-                btn.disabled = false;
-                return;
-            }
-            try {
-                const res = await api('/api/submit_feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rating: parseInt(ratingInput.value), message: document.getElementById('feedbackText').value }) });
-                if (res.ok) {
-                    tg.showAlert("✅ Thank you! Your feedback has been sent.");
-                    document.getElementById('feedbackForm').reset();
-                    openMenuHub();
-                }
-            } catch (e) { tg.showAlert("⚠️ " + e.message); }
-            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Feedback';
-            btn.disabled = false;
-        });
-
-        document.getElementById('requestForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('submitReqBtn');
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
-            btn.disabled = true;
-            try {
-                const res = await api('/api/request_resource', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course: document.getElementById('reqCourse').value, detail: document.getElementById('reqDetail').value }) });
-                if (res.ok) {
-                    tg.showAlert("✅ Request sent to admins. Thank you!");
-                    document.getElementById('requestForm').reset();
-                    openMenuHub();
-                }
-            } catch (e) { tg.showAlert("⚠️ " + e.message); }
-            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Request';
-            btn.disabled = false;
-        });
-
         window.toggleSubscription = toggleSubscription;
         window.renderMaterials = renderMaterials;
         window.renderVideos = renderVideos;
@@ -3764,27 +3288,6 @@
         .portal-search-status { font-size: 13px; margin: 8px 0; }
         .menu-card[hidden] { display: none !important; }
         .portal-connection { border: 1px solid var(--hint-color); background: var(--sec-bg); border-radius: 12px; padding: 12px; margin-bottom: 16px; }
-        .schedule-group-picker { margin-top:14px; padding:14px; border-radius:16px; background:var(--sec-bg); border:1px solid var(--hint-color); }
-        .schedule-group-picker label { display:block; margin-bottom:7px; }
-        .schedule-group-picker select { width:100%; margin-bottom:9px; }
-        .schedule-head { border-bottom:1px solid var(--hint-color); padding-bottom:12px; }
-        .schedule-today { display:flex; justify-content:space-between; gap:10px; padding:12px; border-radius:12px; background:var(--sec-bg); border:1px solid var(--hint-color); margin-bottom:10px; }
-        .schedule-today span { color:var(--hint-color); font-size:12px; text-align:right; }
-        .schedule-grid { display:grid; gap:12px; }
-        .schedule-day-card { border:1px solid var(--hint-color); border-radius:14px; overflow:hidden; background:var(--bg-color); }
-        .schedule-day-title { padding:10px 12px; font-weight:800; background:var(--sec-bg); border-bottom:1px solid var(--hint-color); }
-        .schedule-class, .schedule-lab { display:flex; gap:10px; padding:10px 12px; border-bottom:1px solid rgba(128,128,128,.16); }
-        .schedule-lab { background:rgba(255,193,7,.10); }
-        .schedule-lab.mine { border-left:4px solid var(--btn-color); }
-        .schedule-time { min-width:88px; font-size:12px; font-weight:700; color:var(--hint-color); }
-        .schedule-entry-main { display:flex; flex-direction:column; gap:2px; min-width:0; }
-        .schedule-entry-main span { font-size:12px; color:var(--hint-color); }
-        .schedule-entry-main small { font-size:11px; font-weight:700; }
-        .schedule-free { padding:10px 12px; font-size:12px; background:rgba(46,125,50,.08); color:var(--text-color); }
-        .schedule-prompt { text-align:center; padding:28px 16px; border:1px dashed var(--hint-color); border-radius:14px; color:var(--hint-color); }
-        .schedule-prompt i { font-size:28px; color:var(--btn-color); margin-bottom:8px; }
-        .schedule-prompt b { color:var(--text-color); }
-        @media (min-width:700px) { .schedule-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
         .portal-back-top { display: block; width: auto; margin: 20px auto; cursor: pointer; }
         .nav-menu-btn, .fav-btn, .dl-btn { min-height: 44px; }
         .top-navbar { flex-wrap: wrap; gap: 12px; }
