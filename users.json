@@ -548,5 +548,16 @@
         "last_active": "2026-11-13T16:29:20",
         "active": true,
         "source": "webapp"
+    },
+    "6246765672": {
+        "user_id": "6246765672",
+        "username": "KidusT21",
+        "first_name": "Kidus",
+        "last_name": "",
+        "full_name": "Kidus",
+        "joined_at": "2026-12-15T17:43:54",
+        "last_active": "2026-12-15T17:43:54",
+        "active": true,
+        "source": "bot"
     }
 }
