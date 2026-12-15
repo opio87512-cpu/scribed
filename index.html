@@ -594,9 +594,9 @@
 
     <!-- MATERIALS FOLDER -->
     <div id="materialsSection" class="section">
-        <div class="card-container">
-            <h2 style="margin:0 0 6px;"><i class="fa-solid fa-folder-open" style="color:var(--btn-color)"></i> Materials</h2>
-            <p style="margin:0;color:var(--hint-color);font-size:13px;">Everything for learning, sharing and managing your study materials in one place.</p>
+        <div class="folder-heading">
+            <div class="folder-heading-icon"><i class="fa-solid fa-folder-open"></i></div>
+            <div><h2>Materials</h2><p>Notes, exams, uploads, videos, shared links and your saved resources.</p></div>
         </div>
         <div class="menu-grid material-folder-grid">
             <div class="menu-card" onclick="switchSection('find')">
@@ -3683,18 +3683,18 @@
         }
         .folder-heading h2 { margin:0 0 5px; font-size:21px; letter-spacing:-.03em; }
         .folder-heading p { margin:0; color:var(--hint-color); font-size:13px; line-height:1.5; }
-        .folder-menu-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
-        .folder-menu-grid .menu-card {
+        .folder-menu-grid, .material-folder-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+        .folder-menu-grid .menu-card, .material-folder-grid .menu-card {
             min-height:142px; padding:20px 15px; border-radius:20px;
             background:linear-gradient(145deg,rgba(27,38,55,.98),rgba(15,22,33,.98));
             border:1px solid rgba(137,168,204,.17);
         }
-        .folder-menu-grid .menu-card .menu-icon { color:#79b5f2; font-size:24px; margin-bottom:10px; }
-        .folder-menu-grid .menu-card .menu-label { color:#f3f7fc; font-size:15px; }
-        .folder-menu-grid .menu-card .menu-sub { color:#a9b7c9; font-size:12px; }
+        .folder-menu-grid .menu-card .menu-icon, .material-folder-grid .menu-card .menu-icon { color:#79b5f2; font-size:24px; margin-bottom:10px; }
+        .folder-menu-grid .menu-card .menu-label, .material-folder-grid .menu-card .menu-label { color:#f3f7fc; font-size:15px; }
+        .folder-menu-grid .menu-card .menu-sub, .material-folder-grid .menu-card .menu-sub { color:#a9b7c9; font-size:12px; }
         @media (min-width:760px) {
             #menuHubSection .menu-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-            .folder-menu-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+            .folder-menu-grid, .material-folder-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
             #menuHubSection .portal-welcome { min-height:185px; }
         }
         @media (max-width:560px) {
@@ -3707,12 +3707,12 @@
             #menuHubSection .menu-card .menu-icon { width:40px; height:40px; font-size:19px; }
             #menuHubSection .menu-card .menu-label { font-size:13px; }
             #menuHubSection .menu-card .menu-sub { font-size:10px; }
-            .folder-menu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+            .folder-menu-grid, .material-folder-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
             .folder-menu-grid .menu-card { min-height:132px; padding:15px 10px; }
             .folder-heading { padding:16px; border-radius:19px; }
         }
         @media (max-width:360px) {
-            #menuHubSection .menu-grid, .folder-menu-grid { grid-template-columns:1fr; }
+            #menuHubSection .menu-grid, .folder-menu-grid, .material-folder-grid { grid-template-columns:1fr; }
             #menuHubSection .menu-card { min-height:104px; }
         }
 </style>
@@ -3780,7 +3780,7 @@
         });
 
         // Keep the cards inside every grouped folder keyboard-accessible too.
-        document.querySelectorAll('.folder-menu-grid .menu-card').forEach(function (card) {
+        document.querySelectorAll('.folder-menu-grid .menu-card, .material-folder-grid .menu-card').forEach(function (card) {
             card.setAttribute('role', 'button');
             card.tabIndex = 0;
             const label = card.querySelector('.menu-label');
