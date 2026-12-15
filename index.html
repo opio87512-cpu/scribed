@@ -569,6 +569,16 @@
     <div id="menuHubSection" class="section active">
         <div id="dashboardWidgets"></div>
         <div class="menu-grid">
+            <div class="menu-card" onclick="switchSection('academicTools')">
+                <i class="fa-solid fa-chart-line menu-icon"></i>
+                <div class="menu-label">Academic Tools</div>
+                <div class="menu-sub">GPA calculator &amp; Minesweeper</div>
+            </div>
+            <div class="menu-card" onclick="switchSection('community')">
+                <i class="fa-solid fa-users menu-icon"></i>
+                <div class="menu-label">Community &amp; Support</div>
+                <div class="menu-sub">Requests, help &amp; feedback</div>
+            </div>
             <div class="menu-card admin-only" onclick="switchSection('adminNews')" style="background: #ffebee; border: 1px solid #ffcdd2;">
                 <i class="fa-solid fa-bullhorn menu-icon" style="color: #d32f2f;"></i>
                 <div class="menu-label" style="color: #d32f2f;">Post News</div>
@@ -578,36 +588,6 @@
                 <i class="fa-solid fa-folder-open menu-icon"></i>
                 <div class="menu-label">Materials</div>
                 <div class="menu-sub">Files, videos, uploads &amp; saved items</div>
-            </div>
-            <div class="menu-card" onclick="switchSection('gpa')">
-                <i class="fa-solid fa-calculator menu-icon"></i>
-                <div class="menu-label">GPA Calculator</div>
-                <div class="menu-sub">ASTU semester & CGPA</div>
-            </div>
-            <div class="menu-card" onclick="switchSection('game')">
-                <i class="fa-solid fa-bomb menu-icon"></i>
-                <div class="menu-label">Minesweeper</div>
-                <div class="menu-sub">Google-style — Easy to Hard</div>
-            </div>
-            <div class="menu-card" onclick="switchSection('requests')">
-                <i class="fa-solid fa-hand-holding-heart menu-icon"></i>
-                <div class="menu-label">Request a Resource</div>
-                <div class="menu-sub">Tell us what's missing</div>
-            </div>
-            <div class="menu-card" onclick="switchSection('help')">
-                <i class="fa-solid fa-circle-question menu-icon"></i>
-                <div class="menu-label">Help & FAQ</div>
-                <div class="menu-sub">How to use this portal</div>
-            </div>
-            <div class="menu-card" onclick="switchSection('feedback')">
-                <i class="fa-solid fa-star-half-stroke menu-icon"></i>
-                <div class="menu-label">Rate & Feedback</div>
-                <div class="menu-sub">Tell us what you think</div>
-            </div>
-            <div class="menu-card" style="grid-column: span 2;" onclick="switchSection('addVideo')">
-                <i class="fa-solid fa-link menu-icon"></i>
-                <div class="menu-label">Suggest a Tutorial Link</div>
-                <div class="menu-sub">Submit helpful YouTube videos for approval</div>
             </div>
         </div>
     </div>
@@ -648,6 +628,56 @@
                 <i class="fa-solid fa-ranking-star menu-icon"></i>
                 <div class="menu-label">Popular Files</div>
                 <div class="menu-sub">See the most opened materials</div>
+            </div>
+            <div class="menu-card" onclick="switchSection('addVideo')">
+                <i class="fa-solid fa-link menu-icon"></i>
+                <div class="menu-label">Suggest a Tutorial Link</div>
+                <div class="menu-sub">Submit helpful YouTube videos for approval</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACADEMIC TOOLS FOLDER -->
+    <div id="academicToolsSection" class="section">
+        <div class="folder-heading">
+            <div class="folder-heading-icon"><i class="fa-solid fa-chart-line"></i></div>
+            <div><h2>Academic Tools</h2><p>Tools to calculate your academic performance and take a study break.</p></div>
+        </div>
+        <div class="menu-grid folder-menu-grid">
+            <div class="menu-card" onclick="switchSection('gpa')">
+                <i class="fa-solid fa-calculator menu-icon"></i>
+                <div class="menu-label">GPA Calculator</div>
+                <div class="menu-sub">ASTU semester GPA &amp; cumulative CGPA</div>
+            </div>
+            <div class="menu-card" onclick="switchSection('game')">
+                <i class="fa-solid fa-bomb menu-icon"></i>
+                <div class="menu-label">Minesweeper</div>
+                <div class="menu-sub">Google-style game · Easy to Hard</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMUNITY AND SUPPORT FOLDER -->
+    <div id="communitySection" class="section">
+        <div class="folder-heading">
+            <div class="folder-heading-icon"><i class="fa-solid fa-users"></i></div>
+            <div><h2>Community &amp; Support</h2><p>Get help, request learning resources and share feedback.</p></div>
+        </div>
+        <div class="menu-grid folder-menu-grid">
+            <div class="menu-card" onclick="switchSection('requests')">
+                <i class="fa-solid fa-hand-holding-heart menu-icon"></i>
+                <div class="menu-label">Request a Resource</div>
+                <div class="menu-sub">Tell us which learning material is missing</div>
+            </div>
+            <div class="menu-card" onclick="switchSection('help')">
+                <i class="fa-solid fa-circle-question menu-icon"></i>
+                <div class="menu-label">Help &amp; FAQ</div>
+                <div class="menu-sub">Learn how to use the portal</div>
+            </div>
+            <div class="menu-card" onclick="switchSection('feedback')">
+                <i class="fa-solid fa-star-half-stroke menu-icon"></i>
+                <div class="menu-label">Rate &amp; Feedback</div>
+                <div class="menu-sub">Share your experience and suggestions</div>
             </div>
         </div>
     </div>
@@ -1725,6 +1755,8 @@
         const sectionTitles = {
             'menu': '<i class="fa-solid fa-graduation-cap" style="color:var(--btn-color)"></i> ASTU ECE Portal',
             'materials': '<i class="fa-solid fa-folder-open" style="color:var(--btn-color)"></i> Materials',
+            'academicTools': '<i class="fa-solid fa-chart-line" style="color:var(--btn-color)"></i> Academic Tools',
+            'community': '<i class="fa-solid fa-users" style="color:var(--btn-color)"></i> Community &amp; Support',
             'find': '<i class="fa-solid fa-book" style="color:var(--btn-color)"></i> Materials',
             'upload': '<i class="fa-solid fa-cloud-arrow-up" style="color:var(--btn-color)"></i> Upload Material',
             'video': '<i class="fa-brands fa-youtube" style="color:var(--btn-color)"></i> Video Tutorials',
@@ -1754,6 +1786,8 @@
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 
             if (sec === 'materials') document.getElementById('materialsSection').classList.add('active');
+            else if (sec === 'academicTools') document.getElementById('academicToolsSection').classList.add('active');
+            else if (sec === 'community') document.getElementById('communitySection').classList.add('active');
             else if (sec === 'upload') document.getElementById('uploadSection').classList.add('active');
             else if (sec === 'find') { document.getElementById('findSection').classList.add('active'); if (Object.keys(allMaterials).length === 0) await fetchAllMaterials(); else renderMaterials(); }
             else if (sec === 'video') { document.getElementById('videoSection').classList.add('active'); if (Object.keys(allVideos).length === 0) await fetchAllVideos(); else renderVideos(); }
@@ -3587,6 +3621,100 @@
             .toolbar-row { gap: 8px; }
             .toolbar-row .sort-select { min-width: 0; }
         }
+
+        /* Modern compact app dashboard and grouped tool folders */
+        #menuHubSection { max-width: 1120px; margin: 0 auto; }
+        #menuHubSection .portal-welcome {
+            display: flex; align-items: center; justify-content: space-between; gap: 18px;
+            min-height: 168px; padding: clamp(20px,4vw,34px);
+            border: 1px solid rgba(125,165,210,.2); border-radius: 28px;
+            background: radial-gradient(80% 140% at 100% 0%, rgba(88,115,238,.22), transparent 62%),
+                        linear-gradient(120deg, rgba(19,29,48,.98), rgba(24,35,58,.94));
+            box-shadow: 0 18px 42px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.07);
+        }
+        #menuHubSection .portal-welcome h1 { font-size: clamp(25px,4.5vw,36px); letter-spacing:-.04em; margin: 4px 0 8px; }
+        #menuHubSection .portal-welcome p { color:#b8c5d8; max-width:52ch; margin:0; }
+        #menuHubSection .portal-welcome .portal-scene { width:88px; height:96px; flex:0 0 88px; }
+        #menuHubSection .portal-welcome .portal-book { width:54px; height:68px; font-size:27px; }
+        #menuHubSection #portalEffects {
+            width:auto; min-height:34px; padding:7px 11px; margin-left:auto; align-self:flex-end;
+            border:1px solid rgba(255,255,255,.16); border-radius:999px;
+            background:rgba(255,255,255,.08); color:#dce8f8; font-size:11px;
+            white-space:nowrap; box-shadow:none;
+        }
+        #menuHubSection .portal-tools { max-width:680px; margin:18px 0 20px; }
+        #menuHubSection .portal-tools label { font-size:12px; color:var(--hint-color); margin:0 0 7px 3px; }
+        #menuHubSection .portal-search-row input {
+            min-height:50px; border-radius:16px; padding-left:17px;
+            background:rgba(20,29,43,.92); border:1px solid rgba(140,170,205,.2);
+        }
+        #menuHubSection .portal-search-row button {
+            width:auto; min-width:76px; border-radius:15px; background:rgba(78,137,205,.15);
+            color:#9bc8fa; border:1px solid rgba(105,169,237,.22);
+        }
+        #menuHubSection .menu-grid { gap:13px; margin-top:12px; }
+        #menuHubSection .menu-card {
+            min-height:138px; padding:19px 15px; border-radius:22px;
+            background:linear-gradient(145deg,rgba(27,38,55,.98),rgba(15,22,33,.98));
+            border:1px solid rgba(137,168,204,.17);
+            box-shadow:0 10px 26px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.045);
+        }
+        #menuHubSection .menu-card .menu-icon { width:46px; height:46px; font-size:21px; margin-bottom:9px; }
+        #menuHubSection .menu-card .menu-label { font-size:15px; letter-spacing:-.015em; }
+        #menuHubSection .menu-card .menu-sub { font-size:11px; line-height:1.4; }
+        #menuHubSection .menu-card[onclick*="adminNews"] {
+            min-height:88px; flex-direction:row; justify-content:flex-start; gap:13px;
+            padding:15px 18px; background:linear-gradient(110deg,rgba(104,37,49,.28),rgba(27,38,55,.98)) !important;
+            border-color:rgba(229,105,119,.28) !important; text-align:left;
+        }
+        #menuHubSection .menu-card[onclick*="adminNews"] .menu-icon { margin:0; flex:0 0 42px; }
+        #menuHubSection .menu-card[onclick*="adminNews"] .menu-label { color:#ffd6da !important; }
+        #menuHubSection .menu-card[onclick*="adminNews"] .menu-sub { color:#d5aeb5 !important; }
+        .folder-heading {
+            display:flex; align-items:center; gap:15px; margin:4px 0 17px; padding:20px;
+            border-radius:22px; border:1px solid rgba(137,168,204,.16);
+            background:linear-gradient(120deg,rgba(28,42,64,.96),rgba(17,25,38,.97));
+            box-shadow:0 10px 25px rgba(0,0,0,.16);
+        }
+        .folder-heading-icon {
+            width:54px; height:54px; flex:0 0 54px; display:grid; place-items:center;
+            border-radius:17px; color:#91c5ff; font-size:23px;
+            background:rgba(82,145,215,.15); border:1px solid rgba(105,169,237,.2);
+        }
+        .folder-heading h2 { margin:0 0 5px; font-size:21px; letter-spacing:-.03em; }
+        .folder-heading p { margin:0; color:var(--hint-color); font-size:13px; line-height:1.5; }
+        .folder-menu-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+        .folder-menu-grid .menu-card {
+            min-height:142px; padding:20px 15px; border-radius:20px;
+            background:linear-gradient(145deg,rgba(27,38,55,.98),rgba(15,22,33,.98));
+            border:1px solid rgba(137,168,204,.17);
+        }
+        .folder-menu-grid .menu-card .menu-icon { color:#79b5f2; font-size:24px; margin-bottom:10px; }
+        .folder-menu-grid .menu-card .menu-label { color:#f3f7fc; font-size:15px; }
+        .folder-menu-grid .menu-card .menu-sub { color:#a9b7c9; font-size:12px; }
+        @media (min-width:760px) {
+            #menuHubSection .menu-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+            .folder-menu-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+            #menuHubSection .portal-welcome { min-height:185px; }
+        }
+        @media (max-width:560px) {
+            #menuHubSection .portal-welcome { min-height:0; padding:20px 17px; border-radius:22px; gap:8px; flex-wrap:wrap; }
+            #menuHubSection .portal-welcome .portal-scene { width:60px; height:72px; flex-basis:60px; }
+            #menuHubSection .portal-welcome .portal-book { width:42px; height:54px; font-size:22px; }
+            #menuHubSection #portalEffects { margin-left:0; align-self:center; }
+            #menuHubSection .menu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+            #menuHubSection .menu-card { min-height:126px; padding:15px 10px; border-radius:18px; }
+            #menuHubSection .menu-card .menu-icon { width:40px; height:40px; font-size:19px; }
+            #menuHubSection .menu-card .menu-label { font-size:13px; }
+            #menuHubSection .menu-card .menu-sub { font-size:10px; }
+            .folder-menu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+            .folder-menu-grid .menu-card { min-height:132px; padding:15px 10px; }
+            .folder-heading { padding:16px; border-radius:19px; }
+        }
+        @media (max-width:360px) {
+            #menuHubSection .menu-grid, .folder-menu-grid { grid-template-columns:1fr; }
+            #menuHubSection .menu-card { min-height:104px; }
+        }
 </style>
     <section id="portalWelcome" class="portal-welcome" aria-labelledby="portalWelcomeTitle">
         <div class="portal-scene" aria-hidden="true"><div class="portal-book">✦</div></div>
@@ -3642,6 +3770,17 @@
 
         const cards = Array.from(grid.querySelectorAll('.menu-card'));
         cards.forEach(function (card) {
+            card.setAttribute('role', 'button');
+            card.tabIndex = 0;
+            const label = card.querySelector('.menu-label');
+            if (label) card.setAttribute('aria-label', label.textContent.trim());
+            card.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); card.click(); }
+            });
+        });
+
+        // Keep the cards inside every grouped folder keyboard-accessible too.
+        document.querySelectorAll('.folder-menu-grid .menu-card').forEach(function (card) {
             card.setAttribute('role', 'button');
             card.tabIndex = 0;
             const label = card.querySelector('.menu-label');
