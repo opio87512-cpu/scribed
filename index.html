@@ -569,12 +569,12 @@
     <div id="menuHubSection" class="section active">
         <div id="dashboardWidgets"></div>
         <div class="menu-grid">
-            <div class="menu-card" onclick="switchSection('academicTools')">
+            <div class="menu-card" data-folder="academicTools" onclick="switchSection('academicTools')">
                 <i class="fa-solid fa-chart-line menu-icon"></i>
                 <div class="menu-label">Academic Tools</div>
                 <div class="menu-sub">GPA calculator &amp; Minesweeper</div>
             </div>
-            <div class="menu-card" onclick="switchSection('community')">
+            <div class="menu-card" data-folder="community" onclick="switchSection('community')">
                 <i class="fa-solid fa-users menu-icon"></i>
                 <div class="menu-label">Community &amp; Support</div>
                 <div class="menu-sub">Requests, help &amp; feedback</div>
@@ -584,7 +584,7 @@
                 <div class="menu-label" style="color: #d32f2f;">Post News</div>
                 <div class="menu-sub" style="color: #d32f2f; opacity: 0.8;">Admin Only</div>
             </div>
-            <div class="menu-card" onclick="switchSection('materials')">
+            <div class="menu-card" data-folder="materials" onclick="switchSection('materials')">
                 <i class="fa-solid fa-folder-open menu-icon"></i>
                 <div class="menu-label">Materials</div>
                 <div class="menu-sub">Files, videos, uploads &amp; saved items</div>
@@ -3633,6 +3633,8 @@
             box-shadow: 0 18px 42px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.07);
         }
         #menuHubSection .portal-welcome h1 { font-size: clamp(25px,4.5vw,36px); letter-spacing:-.04em; margin: 4px 0 8px; }
+        #menuHubSection .portal-greeting { margin:0 0 5px; color:#91bff0; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+        #menuHubSection .portal-welcome-copy { min-width:0; flex:1; }
         #menuHubSection .portal-welcome p { color:#b8c5d8; max-width:52ch; margin:0; }
         #menuHubSection .portal-welcome .portal-scene { width:88px; height:96px; flex:0 0 88px; }
         #menuHubSection .portal-welcome .portal-book { width:54px; height:68px; font-size:27px; }
@@ -3718,8 +3720,11 @@
 </style>
     <section id="portalWelcome" class="portal-welcome" aria-labelledby="portalWelcomeTitle">
         <div class="portal-scene" aria-hidden="true"><div class="portal-book">✦</div></div>
-        <h1 id="portalWelcomeTitle">Your study space</h1>
-        <p>Find course materials, save favorites, and plan your next semester. Choose a tool below to get started.</p>
+        <div class="portal-welcome-copy">
+            <p class="portal-greeting" id="portalGreeting">Good morning</p>
+            <h1 id="portalWelcomeTitle">Your ECE workspace</h1>
+            <p>Study resources, academic tools and student support — organized in one place.</p>
+        </div>
         <button id="portalEffects" type="button" aria-pressed="false">3D effects: off</button>
     </section>
     <div id="portalTools" class="portal-tools">
@@ -3738,6 +3743,11 @@
         const hub = document.getElementById('menuHubSection');
         const grid = hub && hub.querySelector('.menu-grid');
         if (!grid) return;
+        const greeting = document.getElementById('portalGreeting');
+        if (greeting) {
+            const hour = new Date().getHours();
+            greeting.textContent = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+        }
         grid.id = 'portalMenuGrid';
         hub.prepend(document.getElementById('portalWelcome'));
         grid.before(document.getElementById('portalTools'));
@@ -3796,7 +3806,10 @@
             let count = 0;
             cards.forEach(function (card) {
                 const available = !card.classList.contains('admin-only') || card.style.display === 'block';
-                const text = card.textContent.toLocaleLowerCase();
+                const folderKey = card.getAttribute('data-folder');
+                const folderSection = folderKey && document.getElementById(folderKey + 'Section');
+                const searchableText = card.textContent + (folderSection ? ' ' + folderSection.textContent : '');
+                const text = searchableText.toLocaleLowerCase();
                 const matches = words.every(function (word) { return text.includes(word); });
                 card.hidden = !available || !matches;
                 if (!card.hidden) count++;
