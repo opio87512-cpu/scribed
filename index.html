@@ -574,25 +574,10 @@
                 <div class="menu-label" style="color: #d32f2f;">Post News</div>
                 <div class="menu-sub" style="color: #d32f2f; opacity: 0.8;">Admin Only</div>
             </div>
-            <div class="menu-card" onclick="switchSection('find')">
-                <i class="fa-solid fa-book menu-icon"></i>
-                <div class="menu-label">Find Materials</div>
-                <div class="menu-sub">Notes, exams, assignments</div>
-            </div>
-            <div class="menu-card" onclick="switchSection('upload')">
-                <i class="fa-solid fa-cloud-arrow-up menu-icon"></i>
-                <div class="menu-label">Upload Files</div>
-                <div class="menu-sub">Contribute to community</div>
-            </div>
-            <div class="menu-card" onclick="switchSection('sharedChats')">
-                <i class="fa-solid fa-comments menu-icon"></i>
-                <div class="menu-label">ChatGPT Shared Links</div>
-                <div class="menu-sub">Explore public study conversations</div>
-            </div>
-            <div class="menu-card" onclick="switchSection('video')">
-                <i class="fa-brands fa-youtube menu-icon"></i>
-                <div class="menu-label">Video Tutorials</div>
-                <div class="menu-sub">YouTube course lectures</div>
+            <div class="menu-card" onclick="switchSection('materials')">
+                <i class="fa-solid fa-folder-open menu-icon"></i>
+                <div class="menu-label">Materials</div>
+                <div class="menu-sub">Files, videos, uploads &amp; saved items</div>
             </div>
             <div class="menu-card" onclick="switchSection('gpa')">
                 <i class="fa-solid fa-calculator menu-icon"></i>
@@ -603,16 +588,6 @@
                 <i class="fa-solid fa-bomb menu-icon"></i>
                 <div class="menu-label">Minesweeper</div>
                 <div class="menu-sub">Google-style — Easy to Hard</div>
-            </div>
-            <div class="menu-card" onclick="switchSection('favs')">
-                <i class="fa-solid fa-star menu-icon"></i>
-                <div class="menu-label">Saved Favorites</div>
-                <div class="menu-sub">Synced to your account</div>
-            </div>
-            <div class="menu-card" onclick="switchSection('leaderboard')">
-                <i class="fa-solid fa-ranking-star menu-icon"></i>
-                <div class="menu-label">Popular Files</div>
-                <div class="menu-sub">Top 20 most opened</div>
             </div>
             <div class="menu-card" onclick="switchSection('requests')">
                 <i class="fa-solid fa-hand-holding-heart menu-icon"></i>
@@ -633,6 +608,46 @@
                 <i class="fa-solid fa-link menu-icon"></i>
                 <div class="menu-label">Suggest a Tutorial Link</div>
                 <div class="menu-sub">Submit helpful YouTube videos for approval</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MATERIALS FOLDER -->
+    <div id="materialsSection" class="section">
+        <div class="card-container">
+            <h2 style="margin:0 0 6px;"><i class="fa-solid fa-folder-open" style="color:var(--btn-color)"></i> Materials</h2>
+            <p style="margin:0;color:var(--hint-color);font-size:13px;">Everything for learning, sharing and managing your study materials in one place.</p>
+        </div>
+        <div class="menu-grid material-folder-grid">
+            <div class="menu-card" onclick="switchSection('find')">
+                <i class="fa-solid fa-book menu-icon"></i>
+                <div class="menu-label">Find Materials</div>
+                <div class="menu-sub">Browse notes, exams and assignments</div>
+            </div>
+            <div class="menu-card" onclick="switchSection('upload')">
+                <i class="fa-solid fa-cloud-arrow-up menu-icon"></i>
+                <div class="menu-label">Upload Files</div>
+                <div class="menu-sub">Contribute files to the community</div>
+            </div>
+            <div class="menu-card" onclick="switchSection('sharedChats')">
+                <i class="fa-solid fa-comments menu-icon"></i>
+                <div class="menu-label">ChatGPT Shared Links</div>
+                <div class="menu-sub">Explore public study conversations</div>
+            </div>
+            <div class="menu-card" onclick="switchSection('video')">
+                <i class="fa-brands fa-youtube menu-icon"></i>
+                <div class="menu-label">Video Tutorials</div>
+                <div class="menu-sub">Watch course lectures</div>
+            </div>
+            <div class="menu-card" onclick="switchSection('favs')">
+                <i class="fa-solid fa-star menu-icon"></i>
+                <div class="menu-label">Saved Favorites</div>
+                <div class="menu-sub">Open your saved items</div>
+            </div>
+            <div class="menu-card" onclick="switchSection('leaderboard')">
+                <i class="fa-solid fa-ranking-star menu-icon"></i>
+                <div class="menu-label">Popular Files</div>
+                <div class="menu-sub">See the most opened materials</div>
             </div>
         </div>
     </div>
@@ -1709,6 +1724,7 @@
 
         const sectionTitles = {
             'menu': '<i class="fa-solid fa-graduation-cap" style="color:var(--btn-color)"></i> ASTU ECE Portal',
+            'materials': '<i class="fa-solid fa-folder-open" style="color:var(--btn-color)"></i> Materials',
             'find': '<i class="fa-solid fa-book" style="color:var(--btn-color)"></i> Materials',
             'upload': '<i class="fa-solid fa-cloud-arrow-up" style="color:var(--btn-color)"></i> Upload Material',
             'video': '<i class="fa-brands fa-youtube" style="color:var(--btn-color)"></i> Video Tutorials',
@@ -1737,7 +1753,8 @@
             if (tg.BackButton) { try { tg.BackButton.show(); } catch (_) {} }
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 
-            if (sec === 'upload') document.getElementById('uploadSection').classList.add('active');
+            if (sec === 'materials') document.getElementById('materialsSection').classList.add('active');
+            else if (sec === 'upload') document.getElementById('uploadSection').classList.add('active');
             else if (sec === 'find') { document.getElementById('findSection').classList.add('active'); if (Object.keys(allMaterials).length === 0) await fetchAllMaterials(); else renderMaterials(); }
             else if (sec === 'video') { document.getElementById('videoSection').classList.add('active'); if (Object.keys(allVideos).length === 0) await fetchAllVideos(); else renderVideos(); }
             else if (sec === 'gpa') document.getElementById('gpaSection').classList.add('active');
