@@ -548,5 +548,63 @@
             "date_added": "Dec 09, 2026 - 08:22",
             "opens": 0
         }
+    ],
+    "ECEg3205_note": [
+        {
+            "file_id": "BQACAgQAAxkBAAIK_2sgysYCuZL9gf1bQRfavPweh1dYAAKpGwACOghYUsH34p-TV7wuPQQ",
+            "name": "DSP Complete Lecture Note - Chapter 1-1.pptx",
+            "content_type": "document",
+            "title": "DSP Complete Lecture Note",
+            "date_added": "Dec 15, 2026 - 05:06",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAILAAFrIMrGjC-Ps1stbs6fWQwbE90wEgACqhsAAjoIWFJMXz1QeI28yj0E",
+            "name": "DSP Complete Lecture Note - Chapter 2-1.pptx",
+            "content_type": "document",
+            "title": "DSP Complete Lecture Note",
+            "date_added": "Dec 15, 2026 - 05:06",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAILAWsgysYnY-DflysgSVTIZHhhgYEJAAKrGwACOghYUhMaDaSvsmNOPQQ",
+            "name": "DSP Complete Lecture Note - Chapter 4.pptx",
+            "content_type": "document",
+            "title": "DSP Complete Lecture Note",
+            "date_added": "Dec 15, 2026 - 05:06",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAILAmsgysZHHaMdfTSvJHnR47RDW7-hAAKsGwACOghYUi8uKY1H8YdyPQQ",
+            "name": "DSP Complete Lecture Note - Chapter 5.pptx",
+            "content_type": "document",
+            "title": "DSP Complete Lecture Note",
+            "date_added": "Dec 15, 2026 - 05:06",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAILA2sgysZ7AoF0vHqKr_5vxRW-Tv4cAAKtGwACOghYUhZZw5r08LH2PQQ",
+            "name": "DSP Complete Lecture Note - Chapter 6 (3).pptx",
+            "content_type": "document",
+            "title": "DSP Complete Lecture Note",
+            "date_added": "Dec 15, 2026 - 05:06",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAILBGsgysbMVJjO71nTuat9ssw6dyRNAAKuGwACOghYUj52YI00nr-_PQQ",
+            "name": "DSP Complete Lecture Note - Chapter_3 DT Signals   Systems.pptx",
+            "content_type": "document",
+            "title": "DSP Complete Lecture Note",
+            "date_added": "Dec 15, 2026 - 05:06",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAILBWsgysa0lWWih0AxofHTx9BG_AykAAKyGwACOghYUhALfI1YH95SPQQ",
+            "name": "DSP Complete Lecture Note - Digital_Signal_Processing_Principles_Algorithms_ApplicationsPr.pdf",
+            "content_type": "document",
+            "title": "DSP Complete Lecture Note",
+            "date_added": "Dec 15, 2026 - 05:06",
+            "opens": 0
+        }
     ]
 }
