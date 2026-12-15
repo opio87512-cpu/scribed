@@ -1356,6 +1356,86 @@
             try { const res = await fetch(RENDER_URL + '/api/curriculum'); curriculum = await res.json(); }
             catch (e) { curriculum = {}; }
         }
+
+        // Material finder filters: keep the existing UI and render pipeline unchanged.
+        function initMaterialFilters() {
+            const yearSelect = document.getElementById('findYear');
+            const semSelect = document.getElementById('findSem');
+            const courseSelect = document.getElementById('findCourse');
+            const typeSelect = document.getElementById('findType');
+            const clearButton = document.getElementById('clearFiltersBtn');
+            if (!yearSelect || !semSelect || !courseSelect || !typeSelect || !clearButton) return;
+
+            function resetCourseAndType() {
+                courseSelect.innerHTML = '<option value="">Select Course...</option>';
+                courseSelect.disabled = true;
+                typeSelect.value = '';
+                typeSelect.disabled = true;
+                filters.course = '';
+                filters.type = '';
+            }
+
+            yearSelect.addEventListener('change', function () {
+                filters.year = this.value;
+                filters.sem = '';
+                filters.course = '';
+                filters.type = '';
+                rebuildSemesterSelect(semSelect, filters.year);
+                resetCourseAndType();
+                activeFolderContext = null;
+                renderMaterials();
+            });
+
+            semSelect.addEventListener('change', function () {
+                filters.sem = this.value;
+                resetCourseAndType();
+                const courses = ((curriculum[filters.year] || {})[filters.sem] || []);
+                if (filters.year && filters.sem && courses.length) {
+                    courses.forEach(function (course) {
+                        const option = document.createElement('option');
+                        option.value = course.code;
+                        option.textContent = course.code + ' — ' + course.title;
+                        courseSelect.appendChild(option);
+                    });
+                    courseSelect.disabled = false;
+                }
+                activeFolderContext = null;
+                renderMaterials();
+            });
+
+            courseSelect.addEventListener('change', function () {
+                filters.course = this.value;
+                typeSelect.value = '';
+                typeSelect.disabled = !filters.course;
+                filters.type = '';
+                activeFolderContext = null;
+                renderMaterials();
+            });
+
+            typeSelect.addEventListener('change', function () {
+                filters.type = this.value;
+                activeFolderContext = null;
+                renderMaterials();
+            });
+
+            clearButton.addEventListener('click', function () {
+                yearSelect.value = '';
+                semSelect.innerHTML = '<option value="">Select Semester...</option>';
+                semSelect.value = '';
+                semSelect.disabled = true;
+                resetCourseAndType();
+                filters.year = '';
+                filters.sem = '';
+                filters.course = '';
+                filters.type = '';
+                activeFolderContext = null;
+                renderMaterials();
+            });
+
+            // Start with dependent controls in their correct disabled state.
+            semSelect.disabled = true;
+            resetCourseAndType();
+        }
         async function loadSubscriptions() {
             try { const res = await api('/api/subscriptions'); userSubs = await res.json(); }
             catch (e) { userSubs = []; }
@@ -1692,6 +1772,15 @@
                 const type = parts.slice(1).join('_');
                 if (filterCourse && course !== filterCourse) continue;
                 if (filterType && type !== filterType) continue;
+                if (filters.year) {
+                    const yearCourses = curriculum[filters.year] || {};
+                    if (filters.sem) {
+                        const semesterCourses = yearCourses[filters.sem] || [];
+                        if (!semesterCourses.some(c => c.code === course)) continue;
+                    } else if (!Object.values(yearCourses).some(list => (list || []).some(c => c.code === course))) {
+                        continue;
+                    }
+                }
                 items.forEach((item, idx) => {
                     const folderName = item.title || "Other Files";
                     const courseName = getCourseName(course);
@@ -3251,6 +3340,7 @@
 
         (async function bootstrap() {
             await loadCurriculum();
+            initMaterialFilters();
             addCGPARow(); addCGPARow();
             for (let i = 0; i < 5; i++) addCourseRow();
             msInit();
