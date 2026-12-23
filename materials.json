@@ -672,5 +672,23 @@
             "date_added": "Dec 15, 2026 - 05:31",
             "opens": 0
         }
+    ],
+    "ECEg3205_assignment": [
+        {
+            "file_id": "BQACAgQAAxkBAAIL3Gsrb2SZDqBw3FeI-E6HITnWYZt_AAJjIAACaaUxUSqcKiIM9XTePQQ",
+            "name": "Dsp assignment and soln - Assignment1.pdf",
+            "content_type": "document",
+            "title": "Dsp assignment and soln",
+            "date_added": "Dec 23, 2026 - 06:51",
+            "opens": 0
+        },
+        {
+            "file_id": "BQACAgQAAxkBAAIL3Wsrb3eWu6qkmkBVWSe7s1Y3PFnAAAJCIAACifFZUYzBRcTGUSLEPQQ",
+            "name": "Dsp assignment and soln - DSP_ECEg3205_Assignment_Solutions.pdf",
+            "content_type": "document",
+            "title": "Dsp assignment and soln",
+            "date_added": "Dec 23, 2026 - 06:51",
+            "opens": 0
+        }
     ]
 }
